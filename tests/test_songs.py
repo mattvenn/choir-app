@@ -91,3 +91,25 @@ def test_esa_baritone_sings_jesus_in_bar_49(server):
         # without repeats, the bar keeps the score's number
         assert page.evaluate(LYRICS, ["esa-short", "Baritone", 29]) == ["sús.", None]
         browser.close()
+
+
+def test_miserere_opens(server):
+    """Miserere (Lotti) is the main choir's, for S, A, T and Baritone: 28 bars
+    sung twice, or once without the repeat."""
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        page = browser.new_page()
+        page.goto(f"{server}/?director#miserere")
+        page.wait_for_function("songId === 'miserere' && !loading")
+        listed = page.evaluate(LIST)
+        assert "Miserere" in listed[:listed.index("Jóvenes")]
+        assert page.evaluate("song.title") == "Miserere"
+        assert page.evaluate("song.measures.length") == 28
+        assert page.evaluate(DRAWN) == ALL
+        page.click("#repeats")
+        page.wait_for_function("!loading && song.measures.length === 56")
+        # the misprints corrected, as the other parts sing them
+        assert page.evaluate(LYRICS, ["miserere", "Baritone", 11]) == ["se", "cun", "dum"]
+        assert page.evaluate(LYRICS, ["miserere", "Alto", 21]) == ["tu", "di", "nem"]
+        assert page.evaluate(LYRICS, ["miserere", "Alto", 22]) == ["mi", "se", "ra", "ti"]
+        browser.close()
