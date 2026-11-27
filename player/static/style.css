@@ -152,6 +152,33 @@ button#tempo-value:not(:disabled)::after { content: "↺"; margin-left: 4px; }
 .others svg { flex: none; }
 /* the director hears every part alike, so there are no others to fade */
 .director .others { display: none; }
+/* the nudge to the other voices: a bubble just under their slider, its arrow
+   on the slider's middle (placed by placeOthersHint) */
+#others-hint {
+  position: fixed;
+  z-index: 3;
+  box-sizing: border-box;
+  width: min(300px, calc(100vw - 16px));
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--accent);
+  color: #fff;
+  box-shadow: 0 4px 16px rgb(0 0 0 / 0.2);
+  font-size: 0.95rem;
+}
+#others-hint::before {
+  content: "";
+  position: absolute;
+  top: -8px;
+  left: calc(var(--arrow, 50%) - 8px);
+  border: 8px solid transparent;
+  border-top: 0;
+  border-bottom-color: var(--accent);
+}
+#others-hint p { margin: 0 0 10px; }
+#others-hint .hint-buttons { display: flex; justify-content: flex-end; gap: 8px; }
+#others-hint button { border-color: #fff; background: transparent; color: #fff; }
+#others-hint #others-hint-yes { background: #fff; color: var(--accent); }
 #others { width: 140px; min-width: 60px; flex: 0 1 auto; margin: 0; }
 
 button {

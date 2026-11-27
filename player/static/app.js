@@ -34,6 +34,9 @@ const STRINGS = {
     me: "Me",
     everyone: "Everyone",
     othersTitle: "Fade the other voices in and out",
+    othersHint: "Now you've practised this song a few times on your own, would you like to try it with the rest of the choir?",
+    yes: "Yes",
+    no: "No",
     yourVoice: voice => `Your voice: ${voice}`,
     directorMode: "Director's view: every voice",
     director: "Director",
@@ -94,6 +97,9 @@ const STRINGS = {
     me: "Mi voz",
     everyone: "Todos",
     othersTitle: "Sube y baja las otras voces",
+    othersHint: "Ya has ensayado esta canción varias veces con tu voz sola. ¿Quieres probarla con el resto del coro?",
+    yes: "Sí",
+    no: "No",
     yourVoice: voice => `Tu voz: ${voice}`,
     directorMode: "Vista del director: todas las voces",
     director: "Director",
@@ -561,6 +567,7 @@ async function route() {
 
 function showHome() {
   if (song) stop();
+  $("others-hint").hidden = true;
   $("player").hidden = true;
   $("home").hidden = false;
   document.title = t("appName");
@@ -573,6 +580,7 @@ function showHome() {
 }
 
 async function showSong(id) {
+  $("others-hint").hidden = true;
   // the score needs to be on screen to be laid out
   $("home").hidden = true;
   $("player").hidden = false;
@@ -996,7 +1004,8 @@ function schedule() {
     }
   });
   // one extra beat so the last note can ring
-  transport.schedule(time => drawWhenHeard(stop, time), ticks(song.length + 1));
+  transport.schedule(time => drawWhenHeard(() => { stop(); showOthersHint(); }, time),
+                     ticks(song.length + 1));
 }
 
 // the play button shows a pause icon while playing (see style.css)
@@ -1010,7 +1019,11 @@ async function play() {
   await Tone.start();  // browsers only allow audio after a click
   // counted from a stop, not on every resume after a pause
   // with how loud the others are: 0 is your part alone, 100 everyone
-  if (transport.state === "stopped") track("play", { song: songId, others: Number($("others").value) });
+  if (transport.state === "stopped") {
+    track("play", { song: songId, others: Number($("others").value) });
+    countSoloPlay();
+  }
+  $("others-hint").hidden = true;  // back at the next stop, until answered
   transport.start();
   document.body.classList.add("playing");  // the play button shows pause
   setPlayLabel();
@@ -1150,11 +1163,59 @@ function tap() {
   saveTempo();
 }
 
+// ---- the nudge to the other voices ------------------------------------------
+
+// After playing a song from the start on your own a few times, a bubble
+// pointing at the other voices' slider asks if you'd like to try it with the
+// rest of the choir, when you stop or pause (not while singing). Yes brings
+// them in at 25%. Only for those who've never moved the slider, and once
+// answered, Yes or No, it never comes back.
+const SOLO_PLAYS = 4;
+const OTHERS_HINT_LEVEL = 25;
+const offerOthers = () => !director && !store.get("othersHint") && !store.get("othersMoved");
+
+function countSoloPlay() {
+  if (!offerOthers() || Number($("others").value) > 0) return;
+  store.set(`soloPlays.${songId}`, (store.get(`soloPlays.${songId}`) ?? 0) + 1);
+}
+
+function showOthersHint() {
+  if (!offerOthers() || Number($("others").value) > 0 || $("player").hidden
+      || (store.get(`soloPlays.${songId}`) ?? 0) < SOLO_PLAYS) return;
+  $("others-hint").hidden = false;
+  placeOthersHint();
+}
+
+// just under the slider, as near its middle as the screen allows, with the
+// bubble's arrow on the middle of the slider
+function placeOthersHint() {
+  const hint = $("others-hint");
+  if (hint.hidden) return;
+  const slider = $("others").getBoundingClientRect();
+  const middle = slider.left + slider.width / 2;
+  const left = Math.max(8, Math.min(middle - hint.offsetWidth / 2, innerWidth - hint.offsetWidth - 8));
+  hint.style.left = `${left}px`;
+  hint.style.top = `${slider.bottom + 10}px`;
+  hint.style.setProperty("--arrow", `${middle - left}px`);
+}
+
+function answerOthersHint(yes) {
+  store.set("othersHint", yes ? "yes" : "no");
+  $("others-hint").hidden = true;
+  track("others_hint", { song: songId, answer: yes ? "yes" : "no" });
+  if (yes) {
+    setOthers(OTHERS_HINT_LEVEL);
+    store.set(`others.${songId}`, OTHERS_HINT_LEVEL);
+  }
+}
+
 // ---- wiring --------------------------------------------------------------
 
 const togglePlay = () => {
   if (loading) return;
-  transport.state === "started" ? pause() : play();
+  if (transport.state !== "started") return play();
+  pause();
+  showOthersHint();
 };
 $("play").addEventListener("click", togglePlay);
 // Space is play/pause everywhere, instead of scrolling or pressing the focused control
@@ -1168,6 +1229,7 @@ document.addEventListener("keyup", e => { if (e.code === "Space") e.preventDefau
 // back to the start, and up to the top of the score to see it
 $("stop").addEventListener("click", () => {
   stop();
+  showOthersHint();
   window.scrollTo({ top: 0, behavior: "smooth" });
 });
 $("home-button").addEventListener("click", () => {
@@ -1227,7 +1289,12 @@ $("click-volume").addEventListener("input", e => {
 $("others").addEventListener("input", e => {
   setOthers(Number(e.target.value));
   store.set(`others.${songId}`, Number(e.target.value));
+  store.set("othersMoved", true);  // found it: no need for the hint
+  $("others-hint").hidden = true;
 });
+$("others-hint-yes").addEventListener("click", () => answerOthersHint(true));
+$("others-hint-no").addEventListener("click", () => answerOthersHint(false));
+addEventListener("resize", placeOthersHint);
 // counted once on letting go, not at every step of the drag
 $("others").addEventListener("change", e => {
   track("others_volume", { song: songId, others: Number(e.target.value) });
