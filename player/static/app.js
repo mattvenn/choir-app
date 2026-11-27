@@ -13,6 +13,7 @@ const PIANO_SAMPLES = Object.fromEntries(
 const STRINGS = {
   en: {
     appName: "Choir Practice",
+    madeWith: "Made with Claude",
     chooseVoice: "Which voice do you sing?",
     chooseVoiceHint: "Each song will show and play your part. You can change your voice later on this page.",
     songs: "Songs",
@@ -68,6 +69,7 @@ const STRINGS = {
   },
   es: {
     appName: "Ensayo de coro",
+    madeWith: "Hecho con Claude",
     chooseVoice: "¿Qué voz cantas?",
     chooseVoiceHint: "Cada canción mostrará y tocará tu voz. Puedes cambiarla luego en esta página.",
     songs: "Canciones",
