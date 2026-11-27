@@ -152,6 +152,10 @@ button#tempo-value:not(:disabled)::after { content: "↺"; margin-left: 4px; }
 .others svg { flex: none; }
 /* the director hears every part alike, so there are no others to fade */
 .director .others { display: none; }
+/* in its place, the director's starting notes */
+#starting-notes { display: none; }
+.director #starting-notes { display: inline-flex; margin-left: auto; }
+button#starting-notes[aria-pressed="true"] { background: var(--accent); color: #fff; }
 /* the nudge to the other voices: a bubble just under their slider, its arrow
    on the slider's middle (placed by placeOthersHint) */
 #others-hint {
@@ -199,7 +203,7 @@ button {
 #repeats[aria-pressed="true"] .icon-off, #repeats:disabled .icon-off { display: none; }
 #fullscreen[aria-pressed="true"] .icon-expand, #fullscreen[aria-pressed="false"] .icon-collapse { display: none; }
 body.playing #play .icon-pause { display: inline; }
-button#home-button, button#stop, button#tap, button#repeats, button#fullscreen { background: #fff; color: var(--accent); }
+button#home-button, button#stop, button#tap, button#repeats, button#fullscreen, button#starting-notes { background: #fff; color: var(--accent); }
 /* quick taps on a phone shouldn't zoom the page */
 button#tap { touch-action: manipulation; }
 button:disabled { opacity: 0.4; cursor: default; }

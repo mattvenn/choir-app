@@ -34,6 +34,8 @@ const STRINGS = {
     me: "Me",
     everyone: "Everyone",
     othersTitle: "Fade the other voices in and out",
+    startingNotes: "Starting notes",
+    startingNotesTitle: "Play each voice's starting note, top to bottom",
     othersHint: "Now you've practised this song a few times on your own, would you like to try it with the rest of the choir?",
     yes: "Yes",
     no: "No",
@@ -58,6 +60,7 @@ const STRINGS = {
       tempo: "The tempo. The mark is the score's own; away from it, tap the number to go back to it.",
       speaker: "The metronome's volume. All the way left, it's off.",
       others: "From just your part, slide towards the group to bring the other voices in.",
+      "starting-notes": "Each voice's starting note, one at a time from the top voice down, to give the choir their notes. Tap again to stop.",
     },
     helpNotes: [
       "Tap a bar to play from there. While it's playing, it goes there when the bar playing ends, so the beat carries on.",
@@ -97,6 +100,8 @@ const STRINGS = {
     me: "Mi voz",
     everyone: "Todos",
     othersTitle: "Sube y baja las otras voces",
+    startingNotes: "Notas de inicio",
+    startingNotesTitle: "Tocar la nota de inicio de cada voz, de arriba abajo",
     othersHint: "Ya has ensayado esta canción varias veces con tu voz sola. ¿Quieres probarla con el resto del coro?",
     yes: "Sí",
     no: "No",
@@ -121,6 +126,7 @@ const STRINGS = {
       tempo: "El tempo. La marca es el de la partitura; si te alejas, toca el número para volver a él.",
       speaker: "El volumen del metrónomo. Del todo a la izquierda, no suena.",
       others: "Desde solo tu voz, desliza hacia el grupo para oír las otras voces.",
+      "starting-notes": "La nota de inicio de cada voz, una a una desde la más aguda, para dar las notas al coro. Vuelve a tocar para parar.",
     },
     helpNotes: [
       "Pulsa un compás para reproducir desde ahí. Si ya suena, salta al acabar el compás, para no perder el pulso.",
@@ -405,6 +411,7 @@ async function init() {
   await Tone.loaded();
   makePianos();
   $("play").disabled = $("stop").disabled = false;
+  updateSwitches();
 }
 
 // The songs the director wants practised next, listed by id in upcoming.json
@@ -524,9 +531,10 @@ const HELP_ICONS = {
   tempo: null,  // a slider with no icon of its own
   speaker: "#speaker",
   others: ".others svg",
+  "starting-notes": "#starting-notes svg",
 };
 function showHelp() {
-  const controls = Object.entries(t("helpControls")).filter(([id]) => id !== "fullscreen" || canFullscreen);
+  const controls = Object.entries(t("helpControls")).filter(([id]) => (id !== "fullscreen" || canFullscreen) && (id !== "starting-notes" || director));
   $("help-controls").replaceChildren(...controls.map(([id, text]) => {
     const icons = document.createElement("span");
     icons.className = "help-icons";
@@ -568,6 +576,7 @@ async function route() {
 function showHome() {
   if (song) stop();
   $("others-hint").hidden = true;
+  stopStartingNotes();
   $("player").hidden = true;
   $("home").hidden = false;
   document.title = t("appName");
@@ -581,6 +590,7 @@ function showHome() {
 
 async function showSong(id) {
   $("others-hint").hidden = true;
+  stopStartingNotes();
   // the score needs to be on screen to be laid out
   $("home").hidden = true;
   $("player").hidden = false;
@@ -608,6 +618,7 @@ function updateSwitches() {
   const playing = document.body.classList.contains("playing");
   $("repeats").disabled = !hasShort || playing || loading;
   $("repeats").title = t(!hasShort ? "noRepeatsTitle" : playing ? "pauseForRepeats" : "repeatsTitle");
+  $("starting-notes").disabled = !myPiano || playing || loading;
 }
 
 // Load song `id`, written out or, if repeats are switched off and the song has
@@ -1019,6 +1030,7 @@ async function play() {
   await Tone.start();  // browsers only allow audio after a click
   // counted from a stop, not on every resume after a pause
   // with how loud the others are: 0 is your part alone, 100 everyone
+  stopStartingNotes();
   if (transport.state === "stopped") {
     track("play", { song: songId, others: Number($("others").value) });
     countSoloPlay();
@@ -1209,6 +1221,39 @@ function answerOthersHint(yes) {
   }
 }
 
+// ---- starting notes (the director's) -----------------------------------------
+
+// Each voice's first note in the song, one at a time from the top voice down,
+// as the director gives the choir their notes. A voice that comes in late
+// still gets its own first note; instruments (Esa estrella's cello) get none.
+const STARTING_NOTE_GAP = 1000;  // ms from one note to the next
+const STARTING_NOTE_LENGTH = 0.9;  // seconds
+let startingTimers = [];
+const isVoice = name => Object.values(VOICE_PARTS).flat()
+  .some(voice => name === voice || name.startsWith(`${voice} `));
+
+function stopStartingNotes() {
+  if (!startingTimers.length) return;
+  startingTimers.forEach(clearTimeout);
+  startingTimers = [];
+  myPiano?.releaseAll();
+  $("starting-notes").setAttribute("aria-pressed", false);
+}
+
+async function playStartingNotes() {
+  await Tone.start();  // browsers only allow audio after a click
+  const pitches = song.parts.filter(p => isVoice(p.name) && p.notes.length).map(p => p.notes[0][0]);
+  $("starting-notes").setAttribute("aria-pressed", true);
+  startingTimers = pitches.map((pitch, i) => setTimeout(() => {
+    myPiano.triggerAttackRelease(Tone.Frequency(pitch, "midi").toNote(), STARTING_NOTE_LENGTH);
+  }, i * STARTING_NOTE_GAP));
+  // done once the last has rung
+  startingTimers.push(setTimeout(() => {
+    startingTimers = [];
+    $("starting-notes").setAttribute("aria-pressed", false);
+  }, (pitches.length - 1) * STARTING_NOTE_GAP + STARTING_NOTE_LENGTH * 1000));
+}
+
 // ---- wiring --------------------------------------------------------------
 
 const togglePlay = () => {
@@ -1291,6 +1336,10 @@ $("others").addEventListener("input", e => {
   store.set(`others.${songId}`, Number(e.target.value));
   store.set("othersMoved", true);  // found it: no need for the hint
   $("others-hint").hidden = true;
+});
+$("starting-notes").addEventListener("click", () => {
+  if (startingTimers.length) stopStartingNotes();
+  else playStartingNotes();
 });
 $("others-hint-yes").addEventListener("click", () => answerOthersHint(true));
 $("others-hint-no").addEventListener("click", () => answerOthersHint(false));
