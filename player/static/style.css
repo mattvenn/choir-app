@@ -3,6 +3,7 @@
   --fg: #222;
   --muted: #666;
   --accent: #2f6fdf;
+  --upcoming: #2e8540;
   --highlight: rgba(47, 111, 223, 0.15);
   --group: #e9f0fc;
   --heat: rgba(235, 125, 20, 0.3);
@@ -45,6 +46,9 @@ header {
   text-decoration: none;
 }
 #song-list a:hover, #song-list a:focus-visible { border-color: var(--accent); color: var(--accent); }
+/* songs the director wants practised next (upcoming.json) */
+#song-list a.upcoming { border: 2px solid var(--upcoming); }
+#song-list .upcoming-tag { float: right; margin-left: 8px; padding: 2px 8px; border-radius: 999px; background: var(--upcoming); color: #fff; font-size: 0.75rem; }
 #song-list .stats { display: block; margin-top: 4px; color: var(--muted); font-size: 0.85rem; }
 /* another group's songs: its name in the middle of a rule as wide as the songs */
 #song-list .group { display: flex; align-items: center; gap: 12px; margin: 8px 0; color: var(--muted); font-size: 1rem; }

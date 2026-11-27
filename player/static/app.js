@@ -14,6 +14,7 @@ const STRINGS = {
   en: {
     appName: "Choir Practice",
     madeWith: "Made with Claude",
+    upcoming: "Coming up",
     chooseVoice: "Which voice do you sing?",
     chooseVoiceHint: "Each song will show and play your part. You can change your voice later on this page.",
     songs: "Songs",
@@ -70,6 +71,7 @@ const STRINGS = {
   es: {
     appName: "Ensayo de coro",
     madeWith: "Hecho con Claude",
+    upcoming: "Próximamente",
     chooseVoice: "¿Qué voz cantas?",
     chooseVoiceHint: "Cada canción mostrará y tocará tu voz. Puedes cambiarla luego en esta página.",
     songs: "Canciones",
@@ -384,12 +386,35 @@ async function init() {
     item.append(link);
     $("song-list").append(item);
   }
+  markUpcoming();
   if (!store.get("voice") && !director) await askVoice();
   await route();
 
   await Tone.loaded();
   makePianos();
   $("play").disabled = $("stop").disabled = false;
+}
+
+// The songs the director wants practised next, listed by id in upcoming.json
+// (edited by hand, no rebuild needed), get a green border and a label. A
+// missing or broken list marks none and leaves the song list as it is.
+async function markUpcoming() {
+  let ids;
+  try {
+    ids = await getJSON(`upcoming.json?t=${Date.now()}`);
+  } catch {
+    return;
+  }
+  if (!Array.isArray(ids)) return;
+  for (const id of ids) {
+    const link = document.querySelector(`#song-list a[data-song="${CSS.escape(id)}"]`);
+    if (!link || link.classList.contains("upcoming")) continue;
+    link.classList.add("upcoming");
+    const tag = document.createElement("span");
+    tag.className = "upcoming-tag";
+    tag.textContent = t("upcoming");
+    link.prepend(tag);
+  }
 }
 
 // Pages lets browsers keep the page for 10 minutes, so one opened soon after a
