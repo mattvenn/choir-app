@@ -27,6 +27,7 @@ const STRINGS = {
     resetTempo: bpm => `Back to the score's tempo (${bpm})`,
     repeats: "Repeats",
     repeatsTitle: "Play the repeats, or each bar once",
+    fullscreen: "Fullscreen",
     noRepeatsTitle: "This song has no version without repeats",
     pauseForRepeats: "Pause to switch the repeats on or off",
     clickVolume: "Metronome volume",
@@ -49,6 +50,7 @@ const STRINGS = {
       play: "Play and pause. On a keyboard, Space does the same.",
       stop: "Stop, and go back to the start.",
       repeats: "Repeats. Switch them off to hear each bar once. Greyed out when a song has no version without them.",
+      fullscreen: "Fill the screen with the app, without the browser's bars. Tap again to go back.",
       tap: "Tap along with the beat to set the tempo.",
       tempo: "The tempo. The mark is the score's own; away from it, tap the number to go back to it.",
       speaker: "The metronome's volume. All the way left, it's off.",
@@ -61,6 +63,7 @@ const STRINGS = {
       "Your voice, the repeats and the metronome, and the tempo and the other voices' volume for each song, are remembered on this device.",
       "On a phone, songs work best with the phone turned sideways.",
     ],
+    homeScreenNote: "To use the whole screen on an iPhone, add the app to your home screen: tap Share, then Add to Home Screen, and open it from there.",
     directorNote: "Director's view: every voice is shown and played equally loud, and songs start without repeats so the bar numbers match the score. Tap a note to report a mistake in it on WhatsApp or by email: the message says which song, bar, voice and note, and you add what's wrong and choose who to send it to. To go back to one voice, choose it with the voice button.",
     error: message => `Error: ${message}`,
     updated: (date, time) => `Last updated ${date} at ${time}`,
@@ -84,6 +87,7 @@ const STRINGS = {
     resetTempo: bpm => `Volver al tempo de la partitura (${bpm})`,
     repeats: "Repeticiones",
     repeatsTitle: "Tocar las repeticiones, o cada compás una vez",
+    fullscreen: "Pantalla completa",
     noRepeatsTitle: "Esta canción no tiene versión sin repeticiones",
     pauseForRepeats: "Pausa para activar o desactivar las repeticiones",
     clickVolume: "Volumen del metrónomo",
@@ -106,6 +110,7 @@ const STRINGS = {
       play: "Reproducir y pausar. Con teclado, la barra espaciadora hace lo mismo.",
       stop: "Parar y volver al principio.",
       repeats: "Repeticiones. Desactívalas para oír cada compás una vez. En gris si la canción no tiene versión sin ellas.",
+      fullscreen: "Llena la pantalla con la app, sin las barras del navegador. Vuelve a tocar para salir.",
       tap: "Toca al ritmo del pulso para fijar el tempo.",
       tempo: "El tempo. La marca es el de la partitura; si te alejas, toca el número para volver a él.",
       speaker: "El volumen del metrónomo. Del todo a la izquierda, no suena.",
@@ -118,6 +123,7 @@ const STRINGS = {
       "Tu voz, las repeticiones y el metrónomo, y el tempo y el volumen de las otras voces de cada canción, se guardan en este dispositivo.",
       "En el móvil, las canciones se ven mejor con el teléfono en horizontal.",
     ],
+    homeScreenNote: "Para usar toda la pantalla en un iPhone, añade la app a tu pantalla de inicio: toca Compartir, luego Añadir a pantalla de inicio, y ábrela desde ahí.",
     directorNote: "Vista del director: se muestran todas las voces y suenan igual de fuerte, y las canciones empiezan sin repeticiones para que los números de compás coincidan con la partitura. Pulsa una nota para avisar de un error por WhatsApp o por correo: el mensaje dice la canción, el compás, la voz y la nota, y tú añades qué está mal y eliges a quién enviarlo. Para volver a una sola voz, elígela con el botón de la voz.",
     error: message => `Error: ${message}`,
     updated: (date, time) => `Actualizado el ${date} a las ${time}`,
@@ -459,18 +465,63 @@ function showVersion({ commit, date }) {
 
 // What each control does, beside a copy of its icons from the toolbar, then
 // the rest of how it works.
+// ---- fullscreen ------------------------------------------------------------
+
+// The whole app fills the screen, where the browser can: not on an iPhone,
+// whose Safari only does it for videos, so there the button is hidden and
+// the help says to add the app to the home screen, which opens it without
+// Safari's bars (manifest.json). The prefixed names are for older iPads.
+const canFullscreen = !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
+const standalone = navigator.standalone === true || matchMedia("(display-mode: standalone)").matches;
+const isFullscreen = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+
+function setFullscreen(on) {
+  const target = on ? document.documentElement : document;
+  const call = on ? target.requestFullscreen ?? target.webkitRequestFullscreen
+                  : target.exitFullscreen ?? target.webkitExitFullscreen;
+  // refused (e.g. not from a tap): the button just stays as it is
+  Promise.resolve(call?.call(target)).catch(() => {});
+}
+
+function showFullscreen() {
+  $("fullscreen").setAttribute("aria-pressed", isFullscreen());
+}
+
+$("fullscreen").hidden = !canFullscreen;
+// Remembered from the button only, so leaving fullscreen some other way
+// (Back, or switching apps) doesn't forget it.
+$("fullscreen").addEventListener("click", () => {
+  const on = !isFullscreen();
+  store.set("fullscreen", on);
+  setFullscreen(on);
+});
+for (const type of ["fullscreenchange", "webkitfullscreenchange"]) {
+  document.addEventListener(type, showFullscreen);
+}
+// A page can only go fullscreen when someone taps, so if it was on last
+// time, it comes back on the first tap anywhere.
+if (canFullscreen && store.get("fullscreen")) {
+  const again = () => {
+    document.removeEventListener("click", again, true);
+    if (!isFullscreen()) setFullscreen(true);
+  };
+  document.addEventListener("click", again, true);
+}
+
 const HELP_ICONS = {
   "home-button": "#home-button svg",
   play: "#play svg",
   stop: "#stop svg",
   repeats: "#repeats svg",
+  fullscreen: "#fullscreen svg",
   tap: "#tap svg",
   tempo: null,  // a slider with no icon of its own
   speaker: "#speaker",
   others: ".others svg",
 };
 function showHelp() {
-  $("help-controls").replaceChildren(...Object.entries(t("helpControls")).map(([id, text]) => {
+  const controls = Object.entries(t("helpControls")).filter(([id]) => id !== "fullscreen" || canFullscreen);
+  $("help-controls").replaceChildren(...controls.map(([id, text]) => {
     const icons = document.createElement("span");
     icons.className = "help-icons";
     if (HELP_ICONS[id]) {
@@ -479,14 +530,16 @@ function showHelp() {
       icons.textContent = "♩";
     }
     // shown as they are at their fullest: play, repeats on, every wave
-    icons.querySelectorAll(".icon-pause, .icon-off").forEach(el => el.remove());
+    icons.querySelectorAll(".icon-pause, .icon-off, .icon-collapse").forEach(el => el.remove());
     icons.querySelectorAll(".off").forEach(el => el.classList.remove("off"));
     icons.querySelectorAll("[id]").forEach(el => el.removeAttribute("id"));
     const item = document.createElement("li");
     item.append(icons, text);
     return item;
   }));
-  $("help-notes").replaceChildren(...[...t("helpNotes"), ...(director ? [t("directorNote")] : [])].map(text => {
+  const notes = [...t("helpNotes"), ...(canFullscreen || standalone ? [] : [t("homeScreenNote")]),
+                 ...(director ? [t("directorNote")] : [])];
+  $("help-notes").replaceChildren(...notes.map(text => {
     const p = document.createElement("p");
     p.textContent = text;
     return p;

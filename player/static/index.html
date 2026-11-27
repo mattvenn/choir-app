@@ -5,6 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Ensayo de coro</title>
   <link rel="stylesheet" href="style.css">
+  <!-- added to the home screen, it opens without the browser's bars: on an
+       iPhone, the only way to use the whole screen -->
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <script src="https://cdn.jsdelivr.net/npm/opensheetmusicdisplay@1.9.0/build/opensheetmusicdisplay.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/tone@15.1.22/build/Tone.js"></script>
 </head>
@@ -69,6 +73,10 @@
              Greyed out for a song with no version without repeats -->
         <button id="repeats" aria-pressed="true" disabled data-i18n-aria-label="repeats" data-i18n-title="repeatsTitle">
           <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="7" cy="9" r="1.6" fill="currentColor"/><circle cx="7" cy="15" r="1.6" fill="currentColor"/><path d="M11 4v16" stroke="currentColor" stroke-width="1.5"/><path d="M15.5 4v16" stroke="currentColor" stroke-width="3.5"/><g class="icon-off" stroke-linecap="round"><path d="M3 21 21 3" stroke="#fff" stroke-width="5"/><path d="M3 21 21 3" stroke="currentColor" stroke-width="2"/></g></svg>
+        </button>
+        <!-- pressed: the app fills the screen. Hidden where the browser can't (iPhone) -->
+        <button id="fullscreen" aria-pressed="false" data-i18n-aria-label="fullscreen" data-i18n-title="fullscreen">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path class="icon-expand" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="icon-collapse" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></g></svg>
         </button>
         <!-- only for errors; while the piano loads, play is greyed out -->
         <span id="status"></span>

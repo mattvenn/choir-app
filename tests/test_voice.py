@@ -129,7 +129,7 @@ def test_help_opens_and_closes(server):
         page.click("#help-button")
         assert page.evaluate("$('help').open")
         # every control has its icon (the tempo, a note), and it opens at the top
-        assert page.locator("#help-controls li").count() == 8
+        assert page.locator("#help-controls li").count() == 9  # 8, and fullscreen where it works
         assert page.evaluate("$('help').scrollTop") == 0
         page.click("#help form button")
         assert not page.evaluate("$('help').open")

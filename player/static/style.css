@@ -170,8 +170,9 @@ button {
 #play .icon-pause, body.playing #play .icon-play { display: none; }
 /* repeats off: struck through */
 #repeats[aria-pressed="true"] .icon-off, #repeats:disabled .icon-off { display: none; }
+#fullscreen[aria-pressed="true"] .icon-expand, #fullscreen[aria-pressed="false"] .icon-collapse { display: none; }
 body.playing #play .icon-pause { display: inline; }
-button#home-button, button#stop, button#tap, button#repeats { background: #fff; color: var(--accent); }
+button#home-button, button#stop, button#tap, button#repeats, button#fullscreen { background: #fff; color: var(--accent); }
 /* quick taps on a phone shouldn't zoom the page */
 button#tap { touch-action: manipulation; }
 button:disabled { opacity: 0.4; cursor: default; }
