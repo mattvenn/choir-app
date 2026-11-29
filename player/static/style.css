@@ -85,9 +85,9 @@ header {
 #help form { margin: 16px 0 0; text-align: right; }
 #home .updated { margin: 24px 0 0; text-align: center; font-size: 0.8rem; }
 #home .updated a { color: #888; }
-/* the "Made with Claude" badge, as on Matt's repos */
+/* the "Made with Gen AI" badge, as on Matt's repos */
 #home .made-with-row { margin: 12px 0 0; text-align: center; }
-#home .made-with { display: inline-block; padding: 3px 10px; border-radius: 999px; background: #D97757; color: #fff; font-size: 0.75rem; text-decoration: none; }
+#home .made-with { display: inline-block; padding: 3px 10px; border-radius: 999px; background: #4B5563; color: #fff; font-size: 0.75rem; text-decoration: none; }
 
 /* ---- player ---- */
 
