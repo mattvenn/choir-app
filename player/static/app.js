@@ -573,6 +573,13 @@ async function route() {
   else showHome();
 }
 
+// Where the song you opened was on screen, so going home puts it back there:
+// by the song, not the scroll position, as turning the phone in between lays
+// the list out again. The app does this itself, not the browser, which would
+// put back the song's scroll position instead.
+let listPlace = null;
+history.scrollRestoration = "manual";
+
 function showHome() {
   if (song) stop();
   $("others-hint").hidden = true;
@@ -584,11 +591,15 @@ function showHome() {
   $("change-voice").textContent = director ? t("directorMode")
     : voice ? t("yourVoice", voice) : t("chooseVoice");
   showPracticeStats();
+  const link = listPlace && document.querySelector(`#song-list a[data-song="${CSS.escape(listPlace.id)}"]`);
+  if (link) window.scrollBy(0, link.getBoundingClientRect().top - listPlace.top);
   // one name in every language, so Analytics counts it as one page
   trackPage("/", STRINGS.en.appName);
 }
 
 async function showSong(id) {
+  const link = document.querySelector(`#song-list a[data-song="${CSS.escape(id)}"]`);
+  if (!$("home").hidden && link) listPlace = { id, top: link.getBoundingClientRect().top };
   $("others-hint").hidden = true;
   stopStartingNotes();
   // the score needs to be on screen to be laid out
@@ -819,16 +830,31 @@ function showBar(index) {
   if (moved && transport.state === "started") keepInView(box);
 }
 
-// Scroll so the bar sits below the sticky header, only if it's out of view:
-// out of what's on screen, which on a phone zoomed out or under the browser's
-// toolbars is less than the window.
+// Scroll so the bar's line sits below the sticky header when it's out of view,
+// or when the next line is: so it's on screen before its first bar starts and
+// you can read ahead. Out of what's on screen, which on a phone zoomed out or
+// under the browser's toolbars is less than the window.
 function keepInView(box) {
   const header = document.querySelector("header").offsetHeight;
   const view = window.visualViewport;
   const bottom = view ? Math.min(window.innerHeight, view.offsetTop + view.height) : window.innerHeight;
-  const top = $("score").getBoundingClientRect().top + box.top;
-  if (top >= header && top + box.height <= bottom) return;
+  const scoreTop = $("score").getBoundingClientRect().top;
+  const top = scoreTop + box.top;
+  const next = nextLine(box);
+  const inView = (t, h) => t >= header && t + h <= bottom;
+  if (inView(top, box.height) && (!next || inView(scoreTop + next.top, next.height))) return;
   window.scrollBy({ top: top - header - 16, behavior: "smooth" });
+}
+
+// The line printed below the one `box` is on (every bar on a line has the same
+// top), or null on the last line.
+function nextLine(box) {
+  let next = null;
+  for (let i = 0; i < osmd.GraphicSheet.MeasureList.length; i++) {
+    const b = barBox(i);
+    if (b && b.top > box.top && (!next || b.top < next.top)) next = b;
+  }
+  return next;
 }
 
 function barAt(x, y) {
