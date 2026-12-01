@@ -51,6 +51,6 @@ def test_no_upcoming_list(server):
             page.wait_for_timeout(500)
             assert page.evaluate(MARKED) == []
             # the list still works: every song is there
-            assert page.evaluate("document.querySelectorAll('#song-list a').length") == 12
+            assert page.evaluate("document.querySelectorAll('#song-list a').length") == 13
             page.close()
         browser.close()

@@ -113,3 +113,27 @@ def test_miserere_opens(server):
         assert page.evaluate(LYRICS, ["miserere", "Alto", 21]) == ["tu", "di", "nem"]
         assert page.evaluate(LYRICS, ["miserere", "Alto", 22]) == ["mi", "se", "ra", "ti"]
         browser.close()
+
+
+def test_hacia_belen_opens(server):
+    """Hacia Belén va una burra (arr. D. Basomba) is the main choir's, for
+    S, A, T and Baritone: 45 bars, no repeats. The words the MusicXML lost
+    (the elisions, and the sopranos' and altos' "co", "to", "tán" at the end)
+    are filled in from the PDF."""
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        page = browser.new_page()
+        page.goto(f"{server}/?director#hacia")
+        page.wait_for_function("songId === 'hacia' && !loading")
+        listed = page.evaluate(LIST)
+        assert "Hacia Belén va una burra" in listed[:listed.index("Jóvenes")]
+        assert page.evaluate("song.title") == "Hacia Belén va una burra"
+        assert page.evaluate("song.measures.length") == 45
+        assert page.evaluate(DRAWN) == ALL
+        assert page.evaluate(LYRICS, ["hacia", "Soprano", 3]) == ["va‿u", "na"]
+        assert page.evaluate(LYRICS, ["hacia", "Soprano", 7]) == ["dé", "yo", "me‿e", "ché‿un", "re"]
+        assert page.evaluate(LYRICS, ["hacia", "Soprano", 29]) == ["do", None, "que‿el", "cho"]
+        assert page.evaluate(LYRICS, ["hacia", "Alto", 43]) == ["to", "se", "lo‿es"]
+        assert page.evaluate(LYRICS, ["hacia", "Tenor", 7]) == ["yo‿un", "re"]
+        assert page.evaluate(LYRICS, ["hacia", "Baritone", 19]) == ["de‿un", "re"]
+        browser.close()

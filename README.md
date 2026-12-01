@@ -40,7 +40,7 @@ for now the features these are the features
 # player (first version)
 
 A web page for practising Foc de Nadal, Ave Verum Corpus, No olvides, Boga, boga,
-Adeste Fideles, Shalala-Bon nadal, Agnus Dei, Esa estrella que brilla,
+Adeste Fideles, Shalala-Bon nadal, Hacia Belén va una burra, Agnus Dei, Esa estrella que brilla,
 Triste reloj, Ich grolle nicht and Wellcome: the score is drawn
 in the browser from MusicXML (with lyrics), and played on a sampled grand piano.
 Tick the parts to show and hear, set the tempo (or tap it in with "Marcar"),

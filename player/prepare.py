@@ -15,10 +15,10 @@ from pathlib import Path
 from music21 import converter, stream
 
 from scorelib import check, events
-from songs import adeste, agnus, ave, boga, esa, foc, ich, miserere, no, shalala, triste, wellcome
+from songs import adeste, agnus, ave, boga, esa, foc, hacia, ich, miserere, no, shalala, triste, wellcome
 
 # in the order listed; the main choir's first, then each other group's
-SONGS = [foc, ave, no, boga, adeste, shalala, miserere, triste, ich, wellcome, agnus, esa]
+SONGS = [foc, ave, no, boga, adeste, shalala, miserere, hacia, triste, ich, wellcome, agnus, esa]
 OUT = Path(__file__).resolve().parent / "static/scores"
 
 
