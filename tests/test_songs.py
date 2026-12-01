@@ -5,7 +5,13 @@ from playwright.sync_api import sync_playwright
 
 ALL = ["Soprano", "Alto", "Tenor", "Baritone"]
 DRAWN = "song.parts.filter((_, i) => osmd.Sheet.Instruments[i].Visible).map(p => p.name)"
-LIST = """[...document.querySelectorAll("#song-list li")].map(li => li.textContent.trim())"""
+# the song list's titles and group headings, without the "Coming up" tags
+# that upcoming.json adds to some of them
+LIST = """[...document.querySelectorAll("#song-list li")].map(li => {
+    const copy = li.cloneNode(true);
+    copy.querySelectorAll(".upcoming-tag").forEach(tag => tag.remove());
+    return copy.textContent.trim();
+})"""
 
 
 def test_jovenes_songs_listed_and_open(server):
