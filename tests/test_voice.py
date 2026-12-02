@@ -110,11 +110,17 @@ def test_another_song_doesnt_show_the_last_ones_score_while_it_comes(server):
         page.add_init_script(SET_VOICE)
         open_song(page, server, "ave")
         page.click("#home-button")
-        # the new score takes a moment to come, as on a phone
-        page.route("**/*.musicxml", lambda route: (page.wait_for_timeout(300), route.continue_()))
+        # the new score takes a while to come, as on a phone: held back until
+        # checked. (Its address ends in ?v=..., hence the * after .musicxml.)
+        held = []
+        page.route("**/*.musicxml*", lambda route: held.append(route))
         page.click("#song-list a[data-song='foc']")
-        page.wait_for_function("loading")
+        while not held:
+            page.wait_for_timeout(20)
+        assert page.evaluate("loading")
         assert page.evaluate(shown) == "hidden"
+        for route in held:
+            route.continue_()
         page.wait_for_function("songId === 'foc' && !loading")
         assert page.evaluate(shown) == "visible"
         browser.close()
@@ -265,9 +271,19 @@ def test_nothing_reads_a_score_still_loading(server, meanwhile):
         page.on("pageerror", lambda e: errors.append(str(e)))
         page.goto(f"{server}/#boga")
         page.wait_for_selector("#play:not([disabled])", timeout=60_000)
-        # the new score takes a moment to come, as on a phone
-        page.route("**/*.musicxml", lambda route: (page.wait_for_timeout(300), route.continue_()))
-        page.evaluate(f"document.getElementById('repeats').click(); setTimeout(() => {{ {meanwhile} }}, 30)")
+        # the new score takes a while to come, as on a phone: held back until
+        # the other thing has happened. (Its address ends in ?v=..., hence the
+        # * after .musicxml.)
+        held = []
+        page.route("**/*.musicxml*", lambda route: held.append(route))
+        page.evaluate("document.getElementById('repeats').click()")
+        while not held:
+            page.wait_for_timeout(20)
+        assert page.evaluate("loading")
+        page.evaluate(meanwhile)
+        page.wait_for_timeout(100)
+        for route in held:
+            route.continue_()
         page.wait_for_function("!song.printedBars && !loading")
         page.wait_for_timeout(500)
         assert errors == []
