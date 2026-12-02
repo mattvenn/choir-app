@@ -50,6 +50,16 @@ const STRINGS = {
     playFromHere: "Play from this bar",
     help: "Help",
     close: "Close",
+    print: "Print music",
+    printTitle: voice => voice ? `Print your part: ${voice}` : "Print full scores",
+    printHint: "Tick the songs to print. Each comes out as the score is written, with its repeats.",
+    printAll: "All",
+    printNone: "None",
+    printMake: "Make PDF",
+    printMaking: (done, total) => `Making the PDF… (${done} of ${total})`,
+    printReady: pages => `Ready: ${pages} ${pages === 1 ? "page" : "pages"}`,
+    printSave: "Save PDF",
+    printNothing: "Your voice has no part in these songs.",
     helpControls: {
       "home-button": "Back to the song list.",
       play: "Play and pause. On a keyboard, Space does the same.",
@@ -116,6 +126,16 @@ const STRINGS = {
     playFromHere: "Tocar desde este compás",
     help: "Ayuda",
     close: "Cerrar",
+    print: "Imprimir partituras",
+    printTitle: voice => voice ? `Imprimir la voz: ${voice}` : "Imprimir las partituras completas",
+    printHint: "Marca las canciones que quieres imprimir. Cada una sale como está escrita, con sus repeticiones.",
+    printAll: "Todas",
+    printNone: "Ninguna",
+    printMake: "Crear PDF",
+    printMaking: (done, total) => `Creando el PDF… (${done} de ${total})`,
+    printReady: pages => `Listo: ${pages} ${pages === 1 ? "página" : "páginas"}`,
+    printSave: "Guardar PDF",
+    printNothing: "Tu voz no tiene parte en estas canciones.",
     helpControls: {
       "home-button": "Volver a la lista de canciones.",
       play: "Reproducir y pausar. Con teclado, la barra espaciadora hace lo mismo.",
@@ -743,21 +763,26 @@ function loadPdfLibs() {
 
 // What goes in the PDF: `ids`, the songs in order; for each, the parts of
 // `voice` (yours, by default) or, given `parts` (song id → a flag per part, as
-// in `mine`), those. With `repeats` false, a song's version with each bar once
-// where it has one. Resolves to the PDF as a Blob.
-async function partsPdf(ids, { voice = store.get("voice"), parts = {},
-                               repeats = $("repeats").getAttribute("aria-pressed") !== "false" } = {}) {
+// in `mine`), those. Each song is drawn as the director's original prints it,
+// repeat signs, endings and D.C. included, whatever the repeats button says:
+// the score its index entry names for printing, or, with no repeats, its
+// own. With `allParts`, every part (the director's full scores). `onProgress`
+// hears how many songs are done, of how many. Resolves to the PDF as a Blob,
+// with its number of pages as `pages`.
+async function partsPdf(ids, { voice = store.get("voice"), parts = {}, allParts = false,
+                               onProgress = () => {} } = {}) {
   await loadPdfLibs();
   const doc = new window.jspdf.jsPDF({ unit: "mm", format: "a4" });
   let first = true;
-  for (const id of ids) {
+  for (const [done, id] of ids.entries()) {
+    onProgress(done, ids.length);
     const entry = songs.find(s => s.id === id);
     if (!entry) throw new Error(`no song ${id}`);
-    const file = entry.short && !repeats ? `${id}-short` : id;
-    const data = await getJSON(fresh(`scores/${file}.json`));
-    const flags = parts[id] ?? voiceParts(voice, data);
+    // the parts are the same in every version of a song
+    const data = await getJSON(fresh(`scores/${id}.json`));
+    const flags = parts[id] ?? (allParts ? data.parts.map(() => true) : voiceParts(voice, data));
     if (!flags.some(Boolean)) continue;
-    for (const svg of await printPages(file, flags)) {
+    for (const svg of await printPages(entry.print ?? id, flags)) {
       if (!first) doc.addPage();
       first = false;
       await doc.svg(svg, { x: 0, y: 0, ...A4 });
@@ -765,9 +790,12 @@ async function partsPdf(ids, { voice = store.get("voice"), parts = {},
     doc.setProperties({ title: ids.length === 1 ? data.title : t("appName") });
     footers(doc, data.title, data.parts.filter((_, i) => flags[i]).map(p => p.name));
   }
-  if (first) throw new Error("nothing to print");
-  return doc.output("blob");
+  if (first) throw new NothingToPrint();
+  const blob = doc.output("blob");
+  blob.pages = doc.getNumberOfPages();
+  return blob;
 }
+class NothingToPrint extends Error {}
 
 // The song's pages as SVG, with only the parts flagged; drawn off screen at A4.
 async function printPages(file, flags) {
@@ -792,6 +820,7 @@ async function printPages(file, flags) {
     drawing.render();
     const pages = drawing.Drawer.Backends.map(b => b.getSvgElement());
     pages.forEach(drawElisions);
+    pages.forEach(sizesInPixels);
     return pages.map(svg => svg.cloneNode(true));
   } finally {
     holder.remove();
@@ -820,6 +849,15 @@ function drawElisions(svg) {
   }
 }
 
+// OSMD gives some text a size in points (the endings' numbers, Fine, D.C.),
+// which svg2pdf takes for nothing, so they'd print invisibly small: in
+// pixels, at 96 to the inch.
+function sizesInPixels(svg) {
+  for (const text of svg.querySelectorAll("text[font-size$='pt']")) {
+    text.setAttribute("font-size", `${parseFloat(text.getAttribute("font-size")) * 4 / 3}px`);
+  }
+}
+
 // Number the pages still unnumbered (this song's): "Title · Alto · 2/3".
 function footers(doc, title, partNames) {
   const total = doc.getNumberOfPages();
@@ -836,19 +874,108 @@ function footers(doc, title, partNames) {
   doc.numbered = total;
 }
 
-// Download `ids` as a PDF of your parts, named after the song (or "Choir
-// Practice" for several) and the voice.
-async function downloadPartsPdf(ids, options = {}) {
-  const blob = await partsPdf(ids, options);
-  const voice = options.voice ?? store.get("voice") ?? "";
-  const name = ids.length === 1 ? songs.find(s => s.id === ids[0]).title : t("appName");
+// Save the PDF: a phone's share sheet where it takes files (Save to Files,
+// Print, WhatsApp), as an iPhone home screen app can't download; otherwise a
+// download. Sharing has to follow a tap, hence "Save PDF" after "Make PDF".
+async function savePdf(blob, name) {
+  const file = new File([blob], name, { type: "application/pdf" });
+  if (navigator.canShare?.({ files: [file] })) {
+    try {
+      await navigator.share({ files: [file] });
+      return;
+    } catch (err) {
+      if (err.name === "AbortError") return;  // closed the share sheet
+    }
+  }
   const link = document.createElement("a");
   link.href = URL.createObjectURL(blob);
-  link.download = `${name}${voice ? ` - ${voice}` : ""}.pdf`;
+  link.download = name;
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 60_000);
-  track("print", { songs: ids.join(","), voice });
 }
+
+// The home page's print panel: a tick box per song, as listed, grouped the
+// same. The ticks are kept; the first time, the songs coming up are ticked.
+let madePdf = null;  // { blob, name } once made, until the ticks change
+
+function printTicks() {
+  return [...document.querySelectorAll("#print-list input:checked")].map(i => i.value);
+}
+
+function showPrint() {
+  const stored = store.get("printSongs");
+  const ticked = new Set(stored ?? [...document.querySelectorAll("#song-list a.upcoming")]
+    .map(a => a.dataset.song));
+  $("print-title").textContent = t("printTitle", director ? null : store.get("voice"));
+  $("print-list").replaceChildren();
+  let group;
+  for (const { id, title, group: songGroup } of songs) {
+    if (songGroup !== group) {
+      group = songGroup;
+      const heading = document.createElement("li");
+      heading.className = "group";
+      heading.textContent = group;
+      $("print-list").append(heading);
+    }
+    const box = document.createElement("input");
+    box.type = "checkbox";
+    box.value = id;
+    box.checked = ticked.has(id);
+    const label = document.createElement("label");
+    label.append(box, title);
+    const item = document.createElement("li");
+    item.append(label);
+    $("print-list").append(item);
+  }
+  printTicksChanged(false);
+  $("print").showModal();
+}
+
+function printTicksChanged(save = true) {
+  if (save) store.set("printSongs", printTicks());
+  madePdf = null;
+  $("print-save").hidden = true;
+  $("print-status").textContent = "";
+  $("print-make").disabled = !printTicks().length;
+}
+
+async function makePrint() {
+  const ids = printTicks();
+  $("print-make").disabled = true;
+  $("print-save").hidden = true;
+  try {
+    const blob = await partsPdf(ids, {
+      allParts: director,
+      onProgress: (done, total) => { $("print-status").textContent = t("printMaking", done, total); },
+    });
+    // the ticks may have changed while it was being made
+    if (printTicks().join() !== ids.join()) return;
+    const voice = director ? "" : store.get("voice") ?? "";
+    const name = ids.length === 1 ? songs.find(s => s.id === ids[0]).title : t("appName");
+    madePdf = { blob, name: `${name}${voice ? ` - ${voice}` : ""}.pdf` };
+    $("print-status").textContent = t("printReady", blob.pages);
+    $("print-save").hidden = false;
+    track("print", { songs: ids.join(","), voice: voice || "director", pages: blob.pages });
+  } catch (err) {
+    $("print-status").textContent = err instanceof NothingToPrint ? t("printNothing")
+      : t("error", err.message);
+  } finally {
+    $("print-make").disabled = !printTicks().length;
+  }
+}
+
+$("print-button").addEventListener("click", showPrint);
+$("print-list").addEventListener("change", () => printTicksChanged());
+$("print-all").addEventListener("click", () => {
+  for (const box of document.querySelectorAll("#print-list input")) box.checked = true;
+  printTicksChanged();
+});
+$("print-none").addEventListener("click", () => {
+  for (const box of document.querySelectorAll("#print-list input")) box.checked = false;
+  printTicksChanged();
+});
+$("print-make").addEventListener("click", makePrint);
+$("print-save").addEventListener("click", () => madePdf && savePdf(madePdf.blob, madePdf.name));
 
 // ---- note names on hover ---------------------------------------------------
 

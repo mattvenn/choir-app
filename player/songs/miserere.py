@@ -4,7 +4,7 @@ From the director's MusicXML, exported from Finale (sources/miserere.musicxml),
 which has all four parts; the PDF is the Soprano part only, and the
 Soprano's lyrics match it. The whole song, bars 1-28, is repeated: build()
 writes the repeat out, so the second time is bars 29-56, and build_short()
-sings it once. The PDF says the repeat is a "Da capo, coro pequeño hasta
+sings it once; build_print() is the score as printed, with its repeat signs. The PDF says the repeat is a "Da capo, coro pequeño hasta
 secundum magnam" (the small choir sings it up to bar 12); the player plays
 all of it both times. The tempo is the file's (quarter = 90; the score has no
 marking); the player ignores the dynamics and "rit.".
@@ -52,3 +52,7 @@ def build() -> stream.Score:
 def build_short() -> stream.Score:
     parts = [write_out_repeats(part, list(range(1, 29)), renumber=False) for part in load_parts()]
     return make_score(parts, NAMES, ABBREVIATIONS, TITLE, COMPOSER)
+
+
+def build_print() -> stream.Score:
+    return make_score(load_parts(), NAMES, ABBREVIATIONS, TITLE, COMPOSER)

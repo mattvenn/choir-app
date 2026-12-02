@@ -7,9 +7,10 @@ upbeat is padded with rests into bar 1, so bar numbers are one more than
 counting from the first full bar. The choir doesn't sing the score's repeat
 (bars 10-21), only the D.C.: build() writes out verse 1, then verse 2, each
 bar once, so bar numbers in the second verse don't match the score. build_short() is each bar once, with both verses under the
-notes and without the repeat signs, so it shows what it plays.
+notes and without the repeat signs, so it shows what it plays. build_print()
+is the score as printed: both verses, the repeat signs and the D.C.
 """
-from music21 import clef, meter, stream
+from music21 import clef, meter, repeat, stream
 
 from scorelib import add_lyrics, load_abc, make_score, to_tenor_clef, write_out_repeats
 
@@ -79,11 +80,14 @@ def written_out(voice: str) -> str:
     return "|".join([first[n - 1] for n in VERSE] + [second[n - 1] for n in VERSE])
 
 
-def load_parts(order: list[int]) -> list[stream.Part]:
+def load_parts(order: list[int] | None) -> list[stream.Part]:
+    """The parts written out in `order`, which also drops the score's repeat
+    signs; with no order, as printed."""
     parts = []
     for voice in NAMES:
-        # written out in `order`, which also drops the score's repeat signs
-        part = write_out_repeats(load_abc(f"adeste-{voice.lower()}.abc"), order)
+        part = load_abc(f"adeste-{voice.lower()}.abc")
+        if order:
+            part = write_out_repeats(part, order)
         if voice in ("Tenor", "Bass"):
             to_tenor_clef(part)
         if voice == "Bass":
@@ -104,10 +108,19 @@ def build() -> stream.Score:
     return score
 
 
-def build_short() -> stream.Score:
-    parts = load_parts(list(range(1, BARS + 1)))
+def build_short(as_printed: bool = False) -> stream.Score:
+    parts = load_parts(None if as_printed else list(range(1, BARS + 1)))
+    if as_printed:
+        for part in parts:
+            # at the last note or rest: MusicXML has nowhere after it
+            last = part.measure(BARS)
+            last.insert(last.notesAndRests.last().offset, repeat.DaCapo("D.C."))  # as printed
     score = make_score(parts, NAMES, ABBREVIATIONS, TITLE, COMPOSER)
     for part in parts:
         add_lyrics(part, VERSE_1[part.partName])
         add_lyrics(part, verse_2(part), 2)
     return score
+
+
+def build_print() -> stream.Score:
+    return build_short(as_printed=True)

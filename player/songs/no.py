@@ -7,7 +7,8 @@ transcribed from the PDF instead. The player ignores the dynamics. build()
 writes out the two repeats (each with first and second endings), so bar
 numbers don't match the score. build_short() goes through each section once,
 taking the second endings: a first ending leads back to the repeat, so isn't
-followed by the second. Its bars keep the score's numbers.
+followed by the second. Its bars keep the score's numbers. build_print() is the score as printed,
+repeats and endings.
 """
 from music21 import stream
 
@@ -65,4 +66,12 @@ def build_short() -> stream.Score:
     score = make_score(parts, NAMES, ABBREVIATIONS, TITLE, COMPOSER)
     for part in parts:
         add_lyrics(part, lyrics(part.partName, SHORT_ORDER))
+    return score
+
+
+def build_print() -> stream.Score:
+    parts = load_parts()
+    score = make_score(parts, NAMES, ABBREVIATIONS, TITLE, COMPOSER)
+    for part in parts:
+        add_lyrics(part, lyrics(part.partName, list(range(1, len(LYRICS.split("|")) + 1))))
     return score

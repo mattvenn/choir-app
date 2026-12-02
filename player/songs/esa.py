@@ -12,7 +12,8 @@ straight through: bars 2-9, 11-18, 21-28 and 30-37 are each repeated with
 first and second endings, and the song ends at bar 38. build() writes the
 repeats out, so bar numbers after 9 don't match the score. build_short() goes
 through each section once, taking the second endings; its bars keep the
-score's numbers. The tempo is the file's (quarter = 90; the score has no
+score's numbers. build_print() is the score as printed, repeats, endings,
+Fine and D.C. al Fine (only on the top line in the file) on every line. The tempo is the file's (quarter = 90; the score has no
 marking). The player ignores the dynamics, "rit.", "pizz."/"arco", the trios'
 marks ("a-b", "Coro") and the "*" (sin director) marks.
 
@@ -27,7 +28,7 @@ The "sús" printed under the cello's last bar is left out.
 """
 from music21 import note, stream
 
-from scorelib import load_finale, make_score, write_out_repeats
+from scorelib import load_finale, make_score, marks_on_every_part, write_out_repeats
 
 ID = "esa"
 TITLE = "Esa estrella que brilla"
@@ -99,4 +100,10 @@ def build() -> stream.Score:
 
 def build_short() -> stream.Score:
     parts = [write_out_repeats(part, SHORT_ORDER, renumber=False) for part in load_parts()]
+    return make_score(parts, NAMES, ABBREVIATIONS, TITLE, COMPOSER)
+
+
+def build_print() -> stream.Score:
+    parts = load_parts()
+    marks_on_every_part(parts)
     return make_score(parts, NAMES, ABBREVIATIONS, TITLE, COMPOSER)

@@ -67,7 +67,10 @@ header {
 .home-buttons button { padding: 14px 16px; border: 1px solid #ddd; border-radius: 10px; background: #fff; color: inherit; font-size: 1rem; }
 .home-buttons button:hover, .home-buttons button:focus-visible { border-color: var(--accent); color: var(--accent); }
 
-#help {
+/* print sits under the other two, as wide as both */
+#print-button { grid-column: 1 / -1; }
+
+#help, #print {
   width: min(520px, calc(100% - 32px));
   max-height: calc(100% - 32px);
   padding: 20px 24px;
@@ -76,8 +79,8 @@ header {
   background: var(--bg);
   color: var(--fg);
 }
-#help::backdrop { background: rgba(0, 0, 0, 0.4); }
-#help h2 { margin: 0 0 12px; font-size: 1.3rem; font-weight: normal; }
+#help::backdrop, #print::backdrop { background: rgba(0, 0, 0, 0.4); }
+#help h2, #print h2 { margin: 0 0 12px; font-size: 1.3rem; font-weight: normal; }
 #help-controls { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 #help-controls li { display: flex; align-items: center; gap: 12px; }
 .help-icons { display: flex; flex: none; justify-content: center; gap: 4px; width: 48px; color: var(--accent); font-size: 1.4rem; }
@@ -337,3 +340,19 @@ button#report-play { background: #fff; color: var(--accent); }
   top: 0;
   width: 800px;
 }
+
+#print > p { margin: 0 0 12px; color: var(--muted); font-size: 0.95rem; }
+.print-pick { display: flex; gap: 8px; margin-bottom: 8px; }
+/* on a small screen the songs scroll, between the buttons that stay put */
+#print[open] { display: flex; flex-direction: column; }
+#print-list { flex: 1 1 auto; min-height: 0; list-style: none; margin: 0; padding: 0; overflow-y: auto; }
+#print-list label { display: flex; align-items: center; gap: 10px; padding: 8px 0; cursor: pointer; }
+#print-list input { width: 20px; height: 20px; accent-color: var(--accent); }
+#print-list .group { margin: 10px 0 2px; color: var(--muted); font-size: 0.9rem; }
+#print #print-status { min-height: 1.4em; margin: 12px 0 0; color: var(--fg); }
+.print-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+.print-actions form { margin: 0; }
+.print-pick button, .print-actions button { padding: 10px 14px; border: 1px solid #ddd; border-radius: 10px; background: #fff; color: inherit; font-size: 1rem; }
+/* the next step stands out: making the PDF, then saving it */
+#print-make:not(:disabled), #print-save { border-color: var(--accent); color: var(--accent); }
+.print-actions:has(#print-save:not([hidden])) #print-make { border-color: #ddd; color: inherit; }

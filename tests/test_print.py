@@ -90,14 +90,25 @@ def test_several_songs_in_one_pdf(page):
     assert foc[0].count("Foc de Nadal") == 2  # the title, and the footer
 
 
-def test_without_repeats_prints_each_bar_once(page):
+@pytest.mark.parametrize("repeats", ["true", "false"])
+@pytest.mark.parametrize("song, drawn", [("boga", "boga-print"), ("shalala", "shalala-short"),
+                                         ("foc", "foc")])
+def test_prints_the_score_as_written_whatever_the_repeats_button(page, repeats, song, drawn):
+    # see test_print_repeats.py for what each song's score for printing has
+    page.evaluate(f"$('repeats').setAttribute('aria-pressed', '{repeats}')")
     asked = []
     page.on("request", lambda r: asked.append(r.url.split("/")[-1].split("?")[0]))
-    pdf(page, ["boga"], repeats=False)
-    assert "boga-short.musicxml" in asked
-    asked.clear()
-    pdf(page, ["boga"], repeats=True)
-    assert "boga.musicxml" in asked and "boga-short.musicxml" not in asked
+    pdf(page, [song])
+    assert [a for a in asked if a.endswith(".musicxml")] == [f"{drawn}.musicxml"]
+
+
+def test_repeat_marks_print_on_every_part(page):
+    # Esa estrella's Fine and D.C. al Fine are only on the top line in the
+    # director's file; the Soprano 2 (the altos') printout has them too
+    everything = "\n".join(text(pdf(page, ["esa"])))
+    assert "Soprano 2" in everything and "Soprano 1" not in everything
+    assert "D.C. al Fine" in everything
+    assert everything.count("Fine") >= 3
 
 
 def test_elisions_print(page):
@@ -139,3 +150,24 @@ def test_hyphens_laid_out_after_lyrics(browser, server, print_first):
     page.wait_for_function("songId === 'ave' && !loading")
     assert page.evaluate(LYRICS_FIX)
     page.close()
+
+
+def sizes(reader):
+    """Each piece of text in the PDF, with its size as printed."""
+    found = []
+    for page in reader.pages:
+        def visit(text, cm, tm, font, size):
+            if text.strip():
+                found.append((text.strip(), abs(size * tm[3] * cm[3])))
+        page.extract_text(visitor_text=visit)
+    return found
+
+
+def test_all_text_readable(page):
+    # OSMD gives some sizes in points ("12pt"), which came out as nothing:
+    # Esa estrella's Fine, D.C. al Fine and ending numbers were invisible
+    found = sizes(pdf(page, ["esa"]))
+    assert [t for t, _ in found if t in ("Fine", "D.C. al Fine")] == [
+        "Fine", "D.C. al Fine", "Fine"]
+    tiny = [(t, s) for t, s in found if s < 4]
+    assert not tiny

@@ -5,7 +5,7 @@ import re
 from pathlib import Path
 
 from music21 import (bar, clef, converter, dynamics, expressions, key, layout, metadata, meter,
-                     note, stream, tempo)
+                     note, repeat, stream, tempo)
 
 SOURCES = Path(__file__).resolve().parent / "sources"
 
@@ -77,6 +77,30 @@ def write_out_repeats(part: stream.Part, order: list[int], renumber: bool = True
         out.insert(offset, m)
         offset += m.duration.quarterLength
     return out
+
+
+def add_repeats(part: stream.Part, signs: list[str]) -> None:
+    """Repeat signs a transcription left out, as printed: "8|:" starts a repeat
+    at bar 8, "16:|" ends one after bar 16."""
+    for sign in signs:
+        m = part.measure(int(sign.strip("|:")))
+        if sign.endswith("|:"):
+            m.leftBarline = bar.Repeat(direction="start")
+        else:
+            m.rightBarline = bar.Repeat(direction="end")
+
+
+def marks_on_every_part(parts: list[stream.Part]) -> None:
+    """D.C., Fine and the like, written on one line of the score, go on every
+    line, so a part printed on its own has them."""
+    for part in parts:
+        for mark in part.recurse().getElementsByClass(repeat.RepeatExpression):
+            number, offset = mark.activeSite.number, mark.offset
+            for other in parts:
+                m = other.measure(number)
+                if not any(type(r) is type(mark) and r.offset == offset
+                           for r in m.getElementsByClass(repeat.RepeatExpression)):
+                    m.insert(offset, copy.deepcopy(mark))
 
 
 def make_score(parts: list[stream.Part], names: list[str], abbreviations: list[str],

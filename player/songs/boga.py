@@ -4,12 +4,13 @@ All four voices are hand transcriptions of the PDF. Bars 1-7 and 8-16 are each
 sung twice, in Basque then in Spanish; the repeats are written out, so bar
 numbers don't match the PDF. The ending (17-20) is printed with both texts; the
 written-out version sings the Basque one. build_short() is the score as printed,
-each bar once, with both verses under the notes. The player ignores the fermatas, including the rest
+each bar once, with both verses under the notes; build_print() adds the
+repeat signs the transcription leaves out. The player ignores the fermatas, including the rest
 in bar 19 where everyone shouts "¡¡¡Boga!!!".
 """
 from music21 import meter, stream
 
-from scorelib import add_lyrics, load_abc, make_score, to_tenor_clef, write_out_repeats
+from scorelib import add_lyrics, add_repeats, load_abc, make_score, to_tenor_clef, write_out_repeats
 
 ID = "boga"
 TITLE = "Boga, boga"
@@ -18,6 +19,8 @@ TEMPO = 63  # the choir's choice; the score marks quarter = 50
 MY_PART = "Bass"
 NAMES = ["Soprano", "Alto", "Tenor", "Bass"]
 ABBREVIATIONS = ["S", "A", "T", "B"]
+# as the PDF prints the repeats of ORDER
+REPEAT_SIGNS = ["7:|", "8|:", "16:|"]
 ORDER = [*range(1, 8), *range(1, 8), *range(8, 17), *range(8, 17), 17, 18, 19, 20]
 # one entry per PDF bar, see scorelib.add_lyrics for the format: the two verses
 # of bars 1-16, then the ending in each language. Soprano and alto share words,
@@ -81,10 +84,17 @@ def build() -> stream.Score:
     return score
 
 
-def build_short() -> stream.Score:
+def build_short(repeat_signs: bool = False) -> stream.Score:
     parts = load_parts()
+    if repeat_signs:
+        for part in parts:
+            add_repeats(part, REPEAT_SIGNS)
     score = make_score(parts, NAMES, ABBREVIATIONS, TITLE, COMPOSER)
     for part in parts:
         for verse, text in enumerate(verses(part.partName), 1):
             add_lyrics(part, text, verse)
     return score
+
+
+def build_print() -> stream.Score:
+    return build_short(repeat_signs=True)

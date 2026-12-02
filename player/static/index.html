@@ -24,7 +24,24 @@
     <div class="home-buttons" id="voice-line">
       <button id="change-voice" type="button"></button>
       <button id="help-button" type="button" data-i18n="help"></button>
+      <button id="print-button" type="button" data-i18n="print"></button>
     </div>
+    <!-- your part of the songs ticked, as a PDF to print (showPrint) -->
+    <dialog id="print">
+      <h2 id="print-title"></h2>
+      <p data-i18n="printHint"></p>
+      <div class="print-pick">
+        <button id="print-all" type="button" data-i18n="printAll"></button>
+        <button id="print-none" type="button" data-i18n="printNone"></button>
+      </div>
+      <ul id="print-list"></ul>
+      <p id="print-status" aria-live="polite"></p>
+      <div class="print-actions">
+        <button id="print-make" type="button" data-i18n="printMake"></button>
+        <button id="print-save" type="button" data-i18n="printSave" hidden></button>
+        <form method="dialog"><button data-i18n="close"></button></form>
+      </div>
+    </dialog>
     <dialog id="help">
       <h2 data-i18n="help"></h2>
       <!-- filled in by showHelp, with the toolbar's own icons -->

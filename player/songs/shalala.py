@@ -42,3 +42,7 @@ def build() -> stream.Score:
 
 def build_short() -> stream.Score:
     return make_score(load_parts(), NAMES, ABBREVIATIONS, TITLE, COMPOSER)
+
+
+# printed as the score is: build_short(), with its repeat signs
+build_print = build_short

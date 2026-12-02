@@ -4,7 +4,9 @@ For each song writes
   player/static/scores/<id>.musicxml  (drawn by OpenSheetMusicDisplay)
   player/static/scores/<id>.json      (note events played by the browser piano)
 plus <id>-short.musicxml/.json, each bar once, for songs whose repeats are
-written out, and player/static/scores/index.json listing the songs.
+written out, <id>-print.musicxml, the score as the director's original prints
+it (repeat signs, endings, D.C.), for songs with repeats whose other versions
+don't show them, and player/static/scores/index.json listing the songs.
 
     .venv/bin/python player/prepare.py
 """
@@ -41,13 +43,19 @@ def reproducible(musicxml: str) -> str:
     return re.sub(rf'<({tags}) id="([^"]+)"', renumber, musicxml)
 
 
-def write(song, name: str, score: stream.Score) -> None:
+def write_score(name: str, score: stream.Score) -> stream.Score:
+    """Write <name>.musicxml; the score as read back from it."""
     xml = OUT / f"{name}.musicxml"
     score.write("musicxml", fp=str(xml))
     xml.write_text(reproducible(xml.read_text()))
     # re-read so bar offsets reflect any fixed durations
     score = converter.parse(str(xml))
     check(score)
+    return score
+
+
+def write(song, name: str, score: stream.Score) -> None:
+    score = write_score(name, score)
     data = {"title": song.TITLE, "tempo": song.TEMPO, "myPart": song.MY_PART,
             **events(score)}
     # with the repeats written out, which printed bar each bar is, so practice
@@ -75,6 +83,15 @@ def main() -> None:
             print("  without repeats:")
             write(song, f"{song.ID}-short", song.build_short())
             entry["short"] = True
+        # printing your parts draws the score as the original prints it: a
+        # version of its own, or the one without repeats where that's it
+        if hasattr(song, "build_print"):
+            if song.build_print is getattr(song, "build_short", None):
+                entry["print"] = f"{song.ID}-short"
+            else:
+                print("  for printing:")
+                write_score(f"{song.ID}-print", song.build_print())
+                entry["print"] = f"{song.ID}-print"
         index.append(entry)
     (OUT / "index.json").write_text(json.dumps(index))
     print(f"wrote {len(SONGS)} songs to {OUT}")
