@@ -21,6 +21,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # all of it: dates.py reads when each song last changed
       - uses: actions/setup-python@v5
         with:
           python-version: "3.14"
@@ -43,6 +45,8 @@ jobs:
       # reloads a page older than version.json
       - name: Point the page at this commit's code
         run: sed -i -E "s/(app\.js|style\.css)\"/\1?v=${GITHUB_SHA::7}\"/" player/static/index.html
+      - name: Record when each song's music last changed, for the printouts
+        run: python player/dates.py player/static/scores/dates.json
       - name: Record which commit is published, for the home page
         run: git log -1 --format='{"commit":"%H","date":"%cI"}' > player/static/version.json
       - uses: actions/configure-pages@v5

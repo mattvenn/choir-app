@@ -55,7 +55,11 @@ in proportion to the tempo set.
 tick (the songs coming up, to start with), to save or print; the director's
 is the full scores. Each song comes out as the director's original prints it,
 with its repeat signs, endings and D.C. (`prepare.py` builds
-`<id>-print.musicxml` where the player's versions don't show them). It's made
+`<id>-print.musicxml` where the player's versions don't show them). Pages are
+A4 portrait, spaced tighter than on screen, and a song that would spill a little
+onto another page is drawn smaller (down to 85%) if that saves the page. Each
+footer gives the song, parts, page and the date its music last changed
+(`player/dates.py`, run when the site is deployed). It's made
 in the browser (`partsPdf` in `app.js`, with jsPDF and svg2pdf.js fetched the
 first time), so the site stays static. On a phone, "Save PDF" opens the share
 sheet (Save to Files, Print, WhatsApp), as an iPhone home screen app can't

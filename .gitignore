@@ -6,3 +6,4 @@ __pycache__/
 .DS_Store
 # written at deploy time (see .github/workflows/pages.yml)
 player/static/version.json
+player/static/scores/dates.json

@@ -171,3 +171,43 @@ def test_all_text_readable(page):
         "Fine", "D.C. al Fine", "Fine"]
     tiny = [(t, s) for t, s in found if s < 4]
     assert not tiny
+
+
+@pytest.mark.parametrize("song", ["foc", "ave", "hacia", "boga"])
+@pytest.mark.parametrize("voice", ["Soprano", "Alto", "Tenor", "Bass"])
+def test_short_songs_fit_one_page(page, song, voice):
+    # they used to spill a line onto a second page; tighter spacing, and
+    # shrinking a little where that saves a page, keeps them on one sheet
+    assert len(pdf(page, [song], voice=voice).pages) == 1
+
+
+def test_long_songs_not_shrunk_to_fit(page):
+    # Triste reloj can't fit on one page at a readable size: shrinking stops
+    # at 85%, so it stays on several pages with its words at least 85% of the
+    # size of Ave Verum's (whose Alto part fits one page at full size)
+    def word_size(reader):
+        return max(s for t, s in sizes(reader) if t.isalpha() and len(t) > 2 and t[0].islower())
+    triste = pdf(page, ["triste"])
+    assert len(triste.pages) >= 2
+    assert word_size(triste) >= 0.85 * word_size(pdf(page, ["ave"])) - 0.01
+
+
+@pytest.mark.parametrize("lang, said", [("en", "Music updated 7 November 2026"),
+                                        ("es", "Música actualizada el 7 de noviembre de 2026")])
+def test_footer_says_when_the_music_last_changed(browser, server, lang, said):
+    # dates.json is written when the site is deployed (player/dates.py)
+    page = alto(browser)
+    page.route("**/scores/dates.json*", lambda route: route.fulfill(json={"foc": "2026-11-07"}))
+    page.goto(f"{server}/?lang={lang}")
+    page.wait_for_selector("#song-list a")
+    for n, page_text in enumerate(text(pdf(page, ["foc"])), 1):
+        assert f"Foc de Nadal · Alto · {n}/" in page_text
+        assert said in page_text
+    page.close()
+
+
+def test_footer_without_dates(page):
+    # run locally there's no dates.json: the footer leaves the date out
+    pages = text(pdf(page, ["foc"]))
+    assert "Foc de Nadal · Alto · 1/1" in pages[0]
+    assert "updated" not in pages[0] and "actualizada" not in pages[0]

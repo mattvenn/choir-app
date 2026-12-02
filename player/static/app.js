@@ -60,6 +60,7 @@ const STRINGS = {
     printReady: pages => `Ready: ${pages} ${pages === 1 ? "page" : "pages"}`,
     printSave: "Save PDF",
     printNothing: "Your voice has no part in these songs.",
+    musicUpdated: date => `Music updated ${date}`,
     helpControls: {
       "home-button": "Back to the song list.",
       play: "Play and pause. On a keyboard, Space does the same.",
@@ -136,6 +137,7 @@ const STRINGS = {
     printReady: pages => `Listo: ${pages} ${pages === 1 ? "página" : "páginas"}`,
     printSave: "Guardar PDF",
     printNothing: "Tu voz no tiene parte en estas canciones.",
+    musicUpdated: date => `Música actualizada el ${date}`,
     helpControls: {
       "home-button": "Volver a la lista de canciones.",
       play: "Reproducir y pausar. Con teclado, la barra espaciadora hace lo mismo.",
@@ -772,6 +774,7 @@ function loadPdfLibs() {
 async function partsPdf(ids, { voice = store.get("voice"), parts = {}, allParts = false,
                                onProgress = () => {} } = {}) {
   await loadPdfLibs();
+  const dates = await musicDates();
   const doc = new window.jspdf.jsPDF({ unit: "mm", format: "a4" });
   let first = true;
   for (const [done, id] of ids.entries()) {
@@ -788,7 +791,7 @@ async function partsPdf(ids, { voice = store.get("voice"), parts = {}, allParts 
       await doc.svg(svg, { x: 0, y: 0, ...A4 });
     }
     doc.setProperties({ title: ids.length === 1 ? data.title : t("appName") });
-    footers(doc, data.title, data.parts.filter((_, i) => flags[i]).map(p => p.name));
+    footers(doc, data.title, data.parts.filter((_, i) => flags[i]).map(p => p.name), dates[id]);
   }
   if (first) throw new NothingToPrint();
   const blob = doc.output("blob");
@@ -796,6 +799,18 @@ async function partsPdf(ids, { voice = store.get("voice"), parts = {}, allParts 
   return blob;
 }
 class NothingToPrint extends Error {}
+
+// OSMD's spacing for a printout, in staff spaces: its defaults are 5 above
+// and below the page, 5 above the title and 7 between lines.
+const PRINT_SPACING = {
+  PageTopMargin: 3,
+  PageBottomMargin: 4,  // the footer goes in it
+  TitleTopDistance: 2,
+  MinimumDistanceBetweenSystems: 4,
+  MinSkyBottomDistBetweenSystems: 3,
+};
+// the sizes tried to save a page, down to 85%
+const PRINT_ZOOMS = [0.95, 0.9, 0.85];
 
 // The song's pages as SVG, with only the parts flagged; drawn off screen at A4.
 async function printPages(file, flags) {
@@ -817,7 +832,21 @@ async function printPages(file, flags) {
     await drawing.load(fresh(`scores/${file}.musicxml`));
     fixLyricHyphens(drawing);
     drawing.Sheet.Instruments.forEach((inst, i) => { inst.Visible = flags[i]; });
+    // on paper, less space round the title and between lines than on screen
+    Object.assign(drawing.EngravingRules, PRINT_SPACING);
     drawing.render();
+    // a song that spills a little onto another page is drawn a little smaller,
+    // if that saves the page; never so small that it's hard to read
+    const full = drawing.Drawer.Backends.length;
+    for (const zoom of PRINT_ZOOMS) {
+      if (drawing.Drawer.Backends.length < full) break;
+      drawing.zoom = zoom;
+      drawing.render();
+    }
+    if (drawing.Drawer.Backends.length >= full && drawing.zoom !== 1) {
+      drawing.zoom = 1;
+      drawing.render();
+    }
     const pages = drawing.Drawer.Backends.map(b => b.getSvgElement());
     pages.forEach(drawElisions);
     pages.forEach(sizesInPixels);
@@ -858,8 +887,23 @@ function sizesInPixels(svg) {
   }
 }
 
-// Number the pages still unnumbered (this song's): "Title · Alto · 2/3".
-function footers(doc, title, partNames) {
+// When each song's music was last changed, by id ("2026-11-07"), from
+// scores/dates.json, written when the site is deployed; none run locally.
+async function musicDates() {
+  try {
+    return await getJSON(fresh("scores/dates.json"));
+  } catch {
+    return {};
+  }
+}
+
+// "7 November 2026", "7 de noviembre de 2026"
+const longDate = day => new Date(day).toLocaleDateString(lang === "en" ? "en-GB" : "es-ES",
+  { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+
+// Number the pages still unnumbered (this song's): "Title · Alto · 2/3", and
+// when its music was last changed, if known.
+function footers(doc, title, partNames, changed) {
   const total = doc.getNumberOfPages();
   doc.numbered ??= 0;
   const from = doc.numbered + 1;
@@ -868,7 +912,8 @@ function footers(doc, title, partNames) {
   doc.setTextColor(120);
   for (let page = from; page <= total; page++) {
     doc.setPage(page);
-    const text = `${title} · ${partNames.join(", ")} · ${page - from + 1}/${total - from + 1}`;
+    const text = [title, partNames.join(", "), `${page - from + 1}/${total - from + 1}`,
+                  ...(changed ? [t("musicUpdated", longDate(changed))] : [])].join(" · ");
     doc.text(text, A4.width / 2, A4.height - 8, { align: "center" });
   }
   doc.numbered = total;
