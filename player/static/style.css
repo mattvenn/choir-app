@@ -329,3 +329,11 @@ button#report-play { background: #fff; color: var(--accent); }
   #player main { padding: 0 8px 24px; }
   button { min-width: 40px; padding: 4px 8px; }
 }
+
+/* a score drawn for printing (partsPdf): laid out at A4 proportions, off screen */
+.print-drawing {
+  position: absolute;
+  left: -10000px;
+  top: 0;
+  width: 800px;
+}

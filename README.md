@@ -51,6 +51,12 @@ far Boga, boga, Shalala, Esa estrella and Triste reloj), "Sin repeticiones" swit
 Where a score changes tempo (Triste reloj), playback and the metronome follow it,
 in proportion to the tempo set.
 
+To print your parts, `partsPdf(ids, { voice, parts, repeats })` in `app.js`
+draws the chosen songs again on A4 pages with only your voice's parts (or the
+parts given), runs empty bars together, and returns a PDF with a footer on each
+page; `downloadPartsPdf` saves it. It runs in the browser (jsPDF and svg2pdf.js,
+fetched the first time), so the site stays static. It has no button yet.
+
 For the director to check the scores, `?director` (e.g.
 https://mattvenn.github.io/choir-app/?director) shows and plays every part,
 starts songs without repeats so the bar numbers are the score's, and a tap on a

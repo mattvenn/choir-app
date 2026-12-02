@@ -315,15 +315,16 @@ const VOICE_PARTS = {
 // to bottom by Soprano, Alto, Tenor and Bass, whatever the lines are called: in
 // Esa estrella (Soprano 1, Soprano 2, Baritone, Cello) the altos sing Soprano 2,
 // the tenors the Baritone and the basses the cello. Otherwise the parts named
-// for the voice; if none, the song's own part.
-function voiceParts(voice) {
+// for the voice; if none, the song's own part. Of the song loaded, unless
+// another's data is given (printing a song that isn't open).
+function voiceParts(voice, of = song) {
   const line = Object.keys(VOICE_PARTS).indexOf(voice);
-  if (song.parts.length === 4 && line >= 0) return song.parts.map((_, i) => i === line);
+  if (of.parts.length === 4 && line >= 0) return of.parts.map((_, i) => i === line);
   for (const name of VOICE_PARTS[voice] ?? []) {
-    const flags = song.parts.map(p => p.name === name || p.name.startsWith(`${name} `));
+    const flags = of.parts.map(p => p.name === name || p.name.startsWith(`${name} `));
     if (flags.some(Boolean)) return flags;
   }
-  return song.parts.map(p => p.name === song.myPart);
+  return of.parts.map(p => p.name === of.myPart);
 }
 
 // Your parts in this song; the director's are all of them, on the same piano
@@ -694,12 +695,13 @@ function render() {
 // so the hyphen that carries a word onto the next line ("mor- | tis") is
 // placed before that line's lyrics are, and can land up on the staff. Lay out
 // all the lyrics first, then all the hyphens. The calculator class isn't
-// exported, so this patches it from the first score's.
+// exported, so this patches it from the first score's (the player's, or one
+// drawn for printing: they share the class).
 let lyricsFixed = false;
-function fixLyricHyphens() {
+function fixLyricHyphens(drawing = osmd) {
   if (lyricsFixed) return;
   lyricsFixed = true;
-  Object.getPrototypeOf(osmd.graphic.calculator).calculateLyricsPosition = function () {
+  Object.getPrototypeOf(drawing.graphic.calculator).calculateLyricsPosition = function () {
     for (const inst of this.graphicalMusicSheet.ParentMusicSheet.Instruments) {
       if (inst.HasLyrics) inst.LyricVersesNumbers.sort();
     }
@@ -712,6 +714,140 @@ function fixLyricHyphens() {
     }
     for (const lineEntries of entries.values()) this.calculateLyricsExtendsAndDashes(lineEntries);
   };
+}
+
+// ---- printing ------------------------------------------------------------
+
+// A PDF of chosen parts of one or more songs, to download and print: each
+// song drawn again on A4 pages with only those parts, bars of rest run
+// together into one, and a footer with the song, parts and page. Drawn apart
+// from the player's score, which stays as it is. The PDF libraries are only
+// fetched the first time.
+const PDF_LIBS = [
+  "https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js",
+  "https://cdn.jsdelivr.net/npm/svg2pdf.js@2.2.4/dist/svg2pdf.umd.min.js",
+];
+const A4 = { width: 210, height: 297 };  // mm
+let pdfLibs = null;
+function loadPdfLibs() {
+  pdfLibs ??= PDF_LIBS.reduce((ready, src) => ready.then(() => new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+    script.src = src;
+    script.onload = resolve;
+    script.onerror = () => reject(new Error(`couldn't load ${src}`));
+    document.head.append(script);
+  })), Promise.resolve());
+  pdfLibs.catch(() => { pdfLibs = null; });  // offline: try again next time
+  return pdfLibs;
+}
+
+// What goes in the PDF: `ids`, the songs in order; for each, the parts of
+// `voice` (yours, by default) or, given `parts` (song id → a flag per part, as
+// in `mine`), those. With `repeats` false, a song's version with each bar once
+// where it has one. Resolves to the PDF as a Blob.
+async function partsPdf(ids, { voice = store.get("voice"), parts = {},
+                               repeats = $("repeats").getAttribute("aria-pressed") !== "false" } = {}) {
+  await loadPdfLibs();
+  const doc = new window.jspdf.jsPDF({ unit: "mm", format: "a4" });
+  let first = true;
+  for (const id of ids) {
+    const entry = songs.find(s => s.id === id);
+    if (!entry) throw new Error(`no song ${id}`);
+    const file = entry.short && !repeats ? `${id}-short` : id;
+    const data = await getJSON(fresh(`scores/${file}.json`));
+    const flags = parts[id] ?? voiceParts(voice, data);
+    if (!flags.some(Boolean)) continue;
+    for (const svg of await printPages(file, flags)) {
+      if (!first) doc.addPage();
+      first = false;
+      await doc.svg(svg, { x: 0, y: 0, ...A4 });
+    }
+    doc.setProperties({ title: ids.length === 1 ? data.title : t("appName") });
+    footers(doc, data.title, data.parts.filter((_, i) => flags[i]).map(p => p.name));
+  }
+  if (first) throw new Error("nothing to print");
+  return doc.output("blob");
+}
+
+// The song's pages as SVG, with only the parts flagged; drawn off screen at A4.
+async function printPages(file, flags) {
+  const holder = document.createElement("div");
+  holder.className = "print-drawing";
+  document.body.append(holder);
+  try {
+    const drawing = new opensheetmusicdisplay.OpenSheetMusicDisplay(holder, {
+      autoResize: false,
+      backend: "svg",
+      pageFormat: "A4_P",
+      pageBackgroundColor: "#FFFFFF",
+      drawTitle: true,
+      drawSubtitle: false,
+      drawPartNames: true,
+      // on paper, a run of empty bars reads better as one
+      autoGenerateMultipleRestMeasuresFromRestMeasures: true,
+    });
+    await drawing.load(fresh(`scores/${file}.musicxml`));
+    fixLyricHyphens(drawing);
+    drawing.Sheet.Instruments.forEach((inst, i) => { inst.Visible = flags[i]; });
+    drawing.render();
+    const pages = drawing.Drawer.Backends.map(b => b.getSvgElement());
+    pages.forEach(drawElisions);
+    return pages.map(svg => svg.cloneNode(true));
+  } finally {
+    holder.remove();
+  }
+}
+
+// The PDF's built-in fonts have no ‿ (the elision in "no‿hi"), which would
+// print as "?": put a space in its place and draw the arc under it. Measured
+// while the drawing is on the page.
+function drawElisions(svg) {
+  for (const text of svg.querySelectorAll("text")) {
+    const chars = [...text.textContent];
+    const at = chars.flatMap((c, i) => c === "‿" ? [i] : []);
+    if (!at.length) continue;
+    text.textContent = chars.map(c => c === "‿" ? " " : c).join("");
+    for (const i of at) {
+      const box = text.getExtentOfChar(i);
+      const y = box.y + box.height * 0.8;
+      const arc = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      arc.setAttribute("d", `M${box.x} ${y}Q${box.x + box.width / 2} ${y + box.height * 0.25} ${box.x + box.width} ${y}`);
+      arc.setAttribute("fill", "none");
+      arc.setAttribute("stroke", text.getAttribute("fill") || "#000");
+      arc.setAttribute("stroke-width", box.height * 0.06);
+      text.after(arc);
+    }
+  }
+}
+
+// Number the pages still unnumbered (this song's): "Title · Alto · 2/3".
+function footers(doc, title, partNames) {
+  const total = doc.getNumberOfPages();
+  doc.numbered ??= 0;
+  const from = doc.numbered + 1;
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(8);
+  doc.setTextColor(120);
+  for (let page = from; page <= total; page++) {
+    doc.setPage(page);
+    const text = `${title} · ${partNames.join(", ")} · ${page - from + 1}/${total - from + 1}`;
+    doc.text(text, A4.width / 2, A4.height - 8, { align: "center" });
+  }
+  doc.numbered = total;
+}
+
+// Download `ids` as a PDF of your parts, named after the song (or "Choir
+// Practice" for several) and the voice.
+async function downloadPartsPdf(ids, options = {}) {
+  const blob = await partsPdf(ids, options);
+  const voice = options.voice ?? store.get("voice") ?? "";
+  const name = ids.length === 1 ? songs.find(s => s.id === ids[0]).title : t("appName");
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = `${name}${voice ? ` - ${voice}` : ""}.pdf`;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 60_000);
+  track("print", { songs: ids.join(","), voice });
 }
 
 // ---- note names on hover ---------------------------------------------------
