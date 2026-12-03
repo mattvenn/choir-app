@@ -1320,6 +1320,7 @@ function showPracticeStats() {
 // tick out depending on the tempo it was scheduled at. Each bar line's tick is
 // noted when the song is scheduled, so jumps go to where its events really are.
 let barTicks = [];  // per bar, then the end of the song
+let endTick = 0;    // where it stops: a beat after the end, for the last note to ring
 const eventTick = quarters => Math.floor(transport.toTicks(ticks(quarters)));
 
 // Every note of every part is scheduled once, yours on one piano and the rest on the other.
@@ -1349,8 +1350,9 @@ function schedule() {
     }
   });
   // one extra beat so the last note can ring
+  endTick = eventTick(song.length + 1);
   transport.schedule(time => drawWhenHeard(() => { stop(); showOthersHint(); }, time),
-                     ticks(song.length + 1));
+                     `${endTick}i`);
 }
 
 // the play button shows a pause icon while playing (see style.css)
@@ -1428,8 +1430,10 @@ function seek(index) {
 // Until then the clicked bar is marked as waiting.
 let pendingBar = null;
 function queueJump(index) {
-  // transport.ticks is already a little ahead of what's heard
-  const barLine = barTicks.find(t => t > transport.ticks);
+  // transport.ticks is already a little ahead of what's heard. Past the last
+  // bar line, while the last note rings (still the last bar, to the ear on a
+  // phone), it goes at the end of that beat, before the song would stop.
+  const barLine = barTicks.find(t => t > transport.ticks) ?? endTick;
   pendingBar = index;
   // The loop points go through the same rounding, so each is set a tick early:
   // the loop starts just before the clicked bar's first notes, and goes back
