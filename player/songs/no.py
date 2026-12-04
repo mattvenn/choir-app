@@ -17,7 +17,7 @@ from scorelib import add_lyrics, load_finale, make_score, write_out_repeats
 ID = "no"
 TITLE = "No olvides"
 COMPOSER = ""
-TEMPO = 100  # quarter notes per minute; the score has no marking
+TEMPO = 60  # quarter notes per minute; the score has no marking
 MY_PART = "Bass"
 NAMES = ["Soprano", "Alto", "Tenor", "Bass"]
 ABBREVIATIONS = ["S", "A", "T", "B"]
