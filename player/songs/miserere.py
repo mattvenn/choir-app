@@ -7,7 +7,8 @@ writes the repeat out, so the second time is bars 29-56, and build_short()
 sings it once; build_print() is the score as printed, with its repeat signs. The PDF says the repeat is a "Da capo, coro pequeño hasta
 secundum magnam" (the small choir sings it up to bar 12); the player plays
 all of it both times. The tempo is the file's (quarter = 90; the score has no
-marking); the player ignores the dynamics and "rit.".
+marking); the dynamics are shown (not played); the player
+ignores "rit.".
 
 Misprints in the lyrics are corrected as the other parts sing them: the
 Baritone's "se-cum-dum" (bar 11) is "se-cun-dum", and the Alto's "mul-ti-tu-di-em"

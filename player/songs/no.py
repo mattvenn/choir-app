@@ -3,7 +3,7 @@
 The notes are from the director's MusicXML, exported from Finale
 (sources/no.musicxml). Its lyrics leave out most elided syllables ("de‿a",
 "no‿ol", ...) and get the hyphens wrong around them, so the lyrics are
-transcribed from the PDF instead. The player ignores the dynamics. build()
+transcribed from the PDF instead. The dynamics are shown, not played. build()
 writes out the two repeats (each with first and second endings), so bar
 numbers don't match the score. build_short() goes through each section once,
 taking the second endings: a first ending leads back to the repeat, so isn't

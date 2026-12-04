@@ -5,7 +5,8 @@ named Alto and Tenor.
 From the director's MusicXML, exported from Finale 2014 (sources/shalala.musicxml).
 The whole song is repeated; build() writes the repeat out, so bar numbers after
 13 don't match the score. build_short() is the score as printed, each bar once.
-The player ignores the dynamics, the "cresc." and the fermatas on the last bar,
+The dynamics, hairpins and "cresc.", marked on the top line only, are shown on
+every line (not played). The player ignores the fermatas on the last bar,
 and the file's tempo (quarter = 50, for Finale's playback) gives way to the
 choir's.
 

@@ -3,8 +3,8 @@ Alto 1 is the altos' line and Alto 2 the tenors', so they're named Alto and Teno
 
 From the director's MusicXML, exported from Finale (sources/agnus.musicxml).
 It has no repeats, so there's no version without them. The tempo is the
-score's (quarter = 80); the player ignores the dynamics, "ritardando" and
-"a tempo". The lyrics are the file's, which match the PDF.
+score's (quarter = 80); its hairpins are shown (not played); the player
+ignores "ritardando" and "a tempo". The lyrics are the file's, which match the PDF.
 """
 from music21 import stream
 

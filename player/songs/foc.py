@@ -6,8 +6,8 @@ The notes are from the director's MusicXML, exported from Finale
 (sources/foc.musicxml). Its lyrics leave out every elided syllable ("na‿els",
 "i‿el", ...) and get the hyphens wrong around them, so the lyrics are
 transcribed from the PDF instead, except the baritone's last two bars: "al cel"
-as in the director's file, where the PDF holds "cel" over both. The player
-ignores the dynamics, hairpins and "molto ritardando".
+as in the director's file, where the PDF holds "cel" over both. The dynamics
+and hairpins are shown, not played; the player ignores "molto ritardando".
 
 The director has corrected the score since: the soprano's C in bar 30 is natural.
 """

@@ -14,7 +14,7 @@ repeats out, so bar numbers after 9 don't match the score. build_short() goes
 through each section once, taking the second endings; its bars keep the
 score's numbers. build_print() is the score as printed, repeats, endings,
 Fine and D.C. al Fine (only on the top line in the file) on every line. The tempo is the file's (quarter = 90; the score has no
-marking). The player ignores the dynamics, "rit.", "pizz."/"arco", the trios'
+marking). The file has no dynamics. The player ignores "rit.", "pizz."/"arco", the trios'
 marks ("a-b", "Coro") and the "*" (sin director) marks.
 
 The lyrics are the file's, which match the PDF, except that Finale left out

@@ -9,7 +9,8 @@ altos end differently.
 Bars 32-41 are repeated; build() writes the repeat out, so bar numbers after 41
 don't match the score. build_short() is the score as printed, each bar once.
 The tempo marks stay (quarter = 88, the 12/8 section dotted quarter = 76, then
-88 again) and the player follows them. It ignores the dynamics, the solo and
+88 again) and the player follows them. The dynamics are shown, not
+played. It ignores the solo and
 clapping marks ("solistas", "palmas", X).
 
 The lyrics are the file's, which match the PDF except that Finale left out

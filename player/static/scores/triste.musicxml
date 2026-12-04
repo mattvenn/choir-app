@@ -3015,6 +3015,14 @@
     </measure>
     <!--========================= Measure 38 =========================-->
     <measure implicit="no" number="38" width="624">
+      <direction placement="above">
+        <direction-type>
+          <dynamics default-x="131" default-y="20">
+            <pp />
+          </dynamics>
+        </direction-type>
+        <sound dynamics="31" />
+      </direction>
       <note default-x="123">
         <pitch>
           <step>E</step>
@@ -3314,6 +3322,14 @@
         <type>eighth</type>
         <dot />
       </note>
+      <direction placement="above">
+        <direction-type>
+          <dynamics default-x="57" default-y="13">
+            <f />
+          </dynamics>
+        </direction-type>
+        <sound dynamics="88" />
+      </direction>
       <note default-x="49">
         <pitch>
           <step>E</step>
@@ -4093,6 +4109,14 @@
     </measure>
     <!--========================= Measure 48 =========================-->
     <measure implicit="no" number="48" width="624">
+      <direction placement="above">
+        <direction-type>
+          <dynamics default-x="131" default-y="20">
+            <pp />
+          </dynamics>
+        </direction-type>
+        <sound dynamics="31" />
+      </direction>
       <note default-x="123">
         <pitch>
           <step>E</step>
@@ -4392,6 +4416,14 @@
         <type>eighth</type>
         <dot />
       </note>
+      <direction placement="above">
+        <direction-type>
+          <dynamics default-x="57" default-y="13">
+            <f />
+          </dynamics>
+        </direction-type>
+        <sound dynamics="88" />
+      </direction>
       <note default-x="49">
         <pitch>
           <step>E</step>
@@ -4655,6 +4687,11 @@
     </measure>
     <!--========================= Measure 52 =========================-->
     <measure implicit="no" number="52" width="407">
+      <direction placement="below">
+        <direction-type>
+          <wedge number="1" spread="0" type="crescendo" />
+        </direction-type>
+      </direction>
       <note default-x="16">
         <pitch>
           <step>F</step>
@@ -4774,6 +4811,11 @@
           <text>i</text>
         </lyric>
       </note>
+      <direction placement="below">
+        <direction-type>
+          <wedge number="1" spread="15" type="stop" />
+        </direction-type>
+      </direction>
       <note default-x="355">
         <pitch>
           <step>D</step>
@@ -4907,6 +4949,11 @@
     </measure>
     <!--========================= Measure 54 =========================-->
     <measure implicit="no" number="54" width="430">
+      <direction placement="below">
+        <direction-type>
+          <wedge number="2" spread="0" type="crescendo" />
+        </direction-type>
+      </direction>
       <note default-x="115">
         <rest />
         <duration>7560</duration>
@@ -5016,6 +5063,11 @@
           <text>o</text>
         </lyric>
       </note>
+      <direction placement="below">
+        <direction-type>
+          <wedge number="2" spread="15" type="stop" />
+        </direction-type>
+      </direction>
       <note default-x="393">
         <pitch>
           <step>D</step>
@@ -5145,6 +5197,14 @@
           <beat-type>8</beat-type>
         </time>
       </attributes>
+      <direction placement="above">
+        <direction-type>
+          <dynamics default-x="32" default-y="19">
+            <p />
+          </dynamics>
+        </direction-type>
+        <sound dynamics="44" />
+      </direction>
       <note default-x="55">
         <pitch>
           <step>E</step>
@@ -5932,6 +5992,11 @@
     </measure>
     <!--========================= Measure 65 =========================-->
     <measure implicit="no" number="65" width="228">
+      <direction placement="below">
+        <direction-type>
+          <wedge number="3" spread="15" type="diminuendo" />
+        </direction-type>
+      </direction>
       <note default-x="15">
         <pitch>
           <step>D</step>
@@ -6195,6 +6260,11 @@
           <text>tic</text>
         </lyric>
       </note>
+      <direction placement="below">
+        <direction-type>
+          <wedge number="3" spread="0" type="stop" />
+        </direction-type>
+      </direction>
       <note default-x="123">
         <pitch>
           <step>A</step>
@@ -6211,6 +6281,11 @@
     </measure>
     <!--========================= Measure 68 =========================-->
     <measure implicit="no" number="68" width="83">
+      <direction placement="below">
+        <direction-type>
+          <wedge number="4" spread="0" type="crescendo" />
+        </direction-type>
+      </direction>
       <note default-x="16">
         <pitch>
           <step>D</step>
@@ -6223,6 +6298,19 @@
           <text>dong</text>
         </lyric>
       </note>
+      <direction placement="below">
+        <direction-type>
+          <wedge number="4" spread="15" type="stop" />
+        </direction-type>
+      </direction>
+      <direction placement="above">
+        <direction-type>
+          <dynamics default-x="13" default-y="46">
+            <f />
+          </dynamics>
+        </direction-type>
+        <sound dynamics="88" />
+      </direction>
       <barline location="right">
         <bar-style>light-heavy</bar-style>
       </barline>
@@ -9342,6 +9430,14 @@
     </measure>
     <!--========================= Measure 38 =========================-->
     <measure implicit="no" number="38" width="624">
+      <direction placement="above">
+        <direction-type>
+          <dynamics default-x="127" default-y="10">
+            <mp />
+          </dynamics>
+        </direction-type>
+        <sound dynamics="57" />
+      </direction>
       <note default-x="123">
         <pitch>
           <step>D</step>
@@ -9635,6 +9731,14 @@
         <type>eighth</type>
         <dot />
       </note>
+      <direction placement="above">
+        <direction-type>
+          <dynamics default-x="57" default-y="10">
+            <f />
+          </dynamics>
+        </direction-type>
+        <sound dynamics="88" />
+      </direction>
       <note default-x="49">
         <pitch>
           <step>D</step>
@@ -10805,6 +10909,14 @@
     </measure>
     <!--========================= Measure 48 =========================-->
     <measure implicit="no" number="48" width="624">
+      <direction placement="above">
+        <direction-type>
+          <dynamics default-x="127" default-y="10">
+            <mp />
+          </dynamics>
+        </direction-type>
+        <sound dynamics="57" />
+      </direction>
       <note default-x="123">
         <pitch>
           <step>D</step>
@@ -11098,6 +11210,14 @@
         <type>eighth</type>
         <dot />
       </note>
+      <direction placement="above">
+        <direction-type>
+          <dynamics default-x="57" default-y="10">
+            <f />
+          </dynamics>
+        </direction-type>
+        <sound dynamics="88" />
+      </direction>
       <note default-x="49">
         <pitch>
           <step>D</step>
@@ -11828,6 +11948,14 @@
           <beat-type>8</beat-type>
         </time>
       </attributes>
+      <direction placement="above">
+        <direction-type>
+          <dynamics default-x="29" default-y="17">
+            <p />
+          </dynamics>
+        </direction-type>
+        <sound dynamics="44" />
+      </direction>
       <note default-x="55">
         <pitch>
           <step>G</step>
@@ -15528,6 +15656,14 @@
           <text>pe</text>
         </lyric>
       </note>
+      <direction placement="above">
+        <direction-type>
+          <dynamics default-x="436" default-y="10">
+            <pp />
+          </dynamics>
+        </direction-type>
+        <sound dynamics="31" />
+      </direction>
       <note default-x="424">
         <pitch>
           <step>C</step>
@@ -15737,6 +15873,14 @@
         <type>half</type>
         <dot />
       </note>
+      <direction placement="below">
+        <direction-type>
+          <dynamics default-x="208" default-y="-61">
+            <f />
+          </dynamics>
+        </direction-type>
+        <sound dynamics="88" />
+      </direction>
       <note default-x="207">
         <rest />
         <duration>7560</duration>
@@ -16520,6 +16664,14 @@
           <text>pe</text>
         </lyric>
       </note>
+      <direction placement="above">
+        <direction-type>
+          <dynamics default-x="436" default-y="10">
+            <pp />
+          </dynamics>
+        </direction-type>
+        <sound dynamics="31" />
+      </direction>
       <note default-x="424">
         <pitch>
           <step>C</step>
@@ -16729,6 +16881,14 @@
         <type>half</type>
         <dot />
       </note>
+      <direction placement="below">
+        <direction-type>
+          <dynamics default-x="208" default-y="-61">
+            <f />
+          </dynamics>
+        </direction-type>
+        <sound dynamics="88" />
+      </direction>
       <note default-x="207">
         <rest />
         <duration>7560</duration>
@@ -17390,6 +17550,22 @@
           <beat-type>8</beat-type>
         </time>
       </attributes>
+      <direction placement="above">
+        <direction-type>
+          <dynamics default-x="34" default-y="12">
+            <p />
+          </dynamics>
+        </direction-type>
+        <sound dynamics="44" />
+      </direction>
+      <direction placement="below">
+        <direction-type>
+          <dynamics default-x="29" default-y="-102">
+            <p />
+          </dynamics>
+        </direction-type>
+        <sound dynamics="44" />
+      </direction>
       <note default-x="55">
         <pitch>
           <step>A</step>
@@ -20737,6 +20913,14 @@
         <type>half</type>
         <dot />
       </note>
+      <direction placement="above">
+        <direction-type>
+          <dynamics default-x="436" default-y="15">
+            <pp />
+          </dynamics>
+        </direction-type>
+        <sound dynamics="31" />
+      </direction>
       <note default-x="424">
         <pitch>
           <step>A</step>
@@ -20853,6 +21037,14 @@
         <type>half</type>
         <dot />
       </note>
+      <direction placement="below">
+        <direction-type>
+          <dynamics default-x="190" default-y="-71">
+            <f />
+          </dynamics>
+        </direction-type>
+        <sound dynamics="88" />
+      </direction>
       <note default-x="207">
         <pitch>
           <step>A</step>
@@ -21886,6 +22078,14 @@
         <type>half</type>
         <dot />
       </note>
+      <direction placement="above">
+        <direction-type>
+          <dynamics default-x="436" default-y="15">
+            <pp />
+          </dynamics>
+        </direction-type>
+        <sound dynamics="31" />
+      </direction>
       <note default-x="424">
         <pitch>
           <step>A</step>
@@ -22002,6 +22202,14 @@
         <type>half</type>
         <dot />
       </note>
+      <direction placement="below">
+        <direction-type>
+          <dynamics default-x="190" default-y="-71">
+            <f />
+          </dynamics>
+        </direction-type>
+        <sound dynamics="88" />
+      </direction>
       <note default-x="207">
         <pitch>
           <step>A</step>

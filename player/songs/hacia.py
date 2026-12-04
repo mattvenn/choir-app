@@ -9,8 +9,8 @@ PDF, and the sopranos' "co-rrien-dó" (bars 29 and 37) is "do" as the PDF and
 the altos have it. In bars 34-40 the PDF gives the tenors and baritones
 different, partly misplaced words ("a rí-a cá rrien-do", "co to tán"); the
 MusicXML's, which repeat bars 26-32, are kept. The tempo is the file's
-(quarter = 70; the score has no marking); the player ignores the dynamics and
-fermatas.
+(quarter = 70; the score has no marking); the dynamics, marked on the top line only,
+are shown on every line (not played); the player ignores the fermatas.
 """
 from music21 import note, stream
 

@@ -120,6 +120,14 @@
     </measure>
     <!--========================= Measure 5 ==========================-->
     <measure implicit="no" number="5" width="318">
+      <direction placement="above">
+        <direction-type>
+          <dynamics default-x="107" default-y="20">
+            <mp />
+          </dynamics>
+        </direction-type>
+        <sound dynamics="57" />
+      </direction>
       <note default-x="92">
         <pitch>
           <step>E</step>
@@ -249,6 +257,14 @@
           <text>us</text>
         </lyric>
       </note>
+      <direction placement="above">
+        <direction-type>
+          <dynamics default-x="-2" default-y="19">
+            <f />
+          </dynamics>
+        </direction-type>
+        <sound dynamics="88" />
+      </direction>
     </measure>
     <!--========================= Measure 11 =========================-->
     <measure implicit="no" number="11" width="336">
@@ -355,6 +371,14 @@
         <duration>10080</duration>
         <type>quarter</type>
       </note>
+      <direction placement="above">
+        <direction-type>
+          <dynamics default-x="140" default-y="17">
+            <p />
+          </dynamics>
+        </direction-type>
+        <sound dynamics="44" />
+      </direction>
       <note default-x="132">
         <pitch>
           <step>B</step>
@@ -455,6 +479,14 @@
         <duration>10080</duration>
         <type>quarter</type>
       </note>
+      <direction placement="above">
+        <direction-type>
+          <dynamics default-x="70" default-y="22">
+            <f />
+          </dynamics>
+        </direction-type>
+        <sound dynamics="88" />
+      </direction>
       <note default-x="66">
         <pitch>
           <step>A</step>
@@ -588,6 +620,19 @@
     </measure>
     <!--========================= Measure 18 =========================-->
     <measure implicit="no" number="18" width="245">
+      <direction placement="above">
+        <direction-type>
+          <dynamics default-x="86" default-y="10">
+            <p />
+          </dynamics>
+        </direction-type>
+        <sound dynamics="44" />
+      </direction>
+      <direction placement="below">
+        <direction-type>
+          <wedge number="1" spread="15" type="diminuendo" />
+        </direction-type>
+      </direction>
       <note default-x="79">
         <pitch>
           <step>G</step>
@@ -603,6 +648,11 @@
           <text>am,</text>
         </lyric>
       </note>
+      <direction placement="below">
+        <direction-type>
+          <wedge number="1" spread="0" type="stop" />
+        </direction-type>
+      </direction>
     </measure>
     <!--========================= Measure 19 =========================-->
     <measure implicit="no" number="19" width="253">
@@ -1034,6 +1084,14 @@
     </measure>
     <!--========================= Measure 4 ==========================-->
     <measure implicit="no" number="4" width="280">
+      <direction placement="above">
+        <direction-type>
+          <dynamics default-x="22" default-y="17">
+            <mp />
+          </dynamics>
+        </direction-type>
+        <sound dynamics="57" />
+      </direction>
       <note default-x="14">
         <pitch>
           <step>E</step>
@@ -1782,6 +1840,14 @@
     </measure>
     <!--========================= Measure 18 =========================-->
     <measure implicit="no" number="18" width="245">
+      <direction placement="above">
+        <direction-type>
+          <dynamics default-x="85" default-y="3">
+            <p />
+          </dynamics>
+        </direction-type>
+        <sound dynamics="44" />
+      </direction>
       <note default-x="79">
         <pitch>
           <step>E</step>
@@ -1808,6 +1874,14 @@
         <duration>10080</duration>
         <type>quarter</type>
       </note>
+      <direction placement="above">
+        <direction-type>
+          <dynamics default-x="72" default-y="17">
+            <mf />
+          </dynamics>
+        </direction-type>
+        <sound dynamics="69" />
+      </direction>
       <note default-x="69">
         <pitch>
           <step>B</step>
@@ -2319,6 +2393,14 @@
     </measure>
     <!--========================= Measure 2 ==========================-->
     <measure implicit="no" number="2" width="239">
+      <direction placement="above">
+        <direction-type>
+          <dynamics default-x="23" default-y="27">
+            <mp />
+          </dynamics>
+        </direction-type>
+        <sound dynamics="57" />
+      </direction>
       <note default-x="14">
         <pitch>
           <step>E</step>
@@ -2915,6 +2997,14 @@
     </measure>
     <!--========================= Measure 18 =========================-->
     <measure implicit="no" number="18" width="245">
+      <direction placement="above">
+        <direction-type>
+          <dynamics default-x="80" default-y="32">
+            <p />
+          </dynamics>
+        </direction-type>
+        <sound dynamics="44" />
+      </direction>
       <note default-x="79">
         <pitch>
           <step>B</step>
@@ -2934,6 +3024,14 @@
           <text>am,</text>
         </lyric>
       </note>
+      <direction placement="above">
+        <direction-type>
+          <dynamics default-x="129" default-y="39">
+            <mf />
+          </dynamics>
+        </direction-type>
+        <sound dynamics="69" />
+      </direction>
       <note default-x="125">
         <pitch>
           <step>E</step>
@@ -3418,6 +3516,14 @@
       <barline location="left">
         <repeat direction="forward" />
       </barline>
+      <direction placement="above">
+        <direction-type>
+          <dynamics default-x="129" default-y="32">
+            <mp />
+          </dynamics>
+        </direction-type>
+        <sound dynamics="57" />
+      </direction>
       <note default-x="130">
         <pitch>
           <step>E</step>
@@ -4069,6 +4175,19 @@
     </measure>
     <!--========================= Measure 18 =========================-->
     <measure implicit="no" number="18" width="245">
+      <direction placement="above">
+        <direction-type>
+          <dynamics default-x="90" default-y="17">
+            <p />
+          </dynamics>
+        </direction-type>
+        <sound dynamics="44" />
+      </direction>
+      <direction placement="below">
+        <direction-type>
+          <wedge number="2" spread="15" type="diminuendo" />
+        </direction-type>
+      </direction>
       <note default-x="79">
         <pitch>
           <step>E</step>
@@ -4087,6 +4206,11 @@
           <text>am</text>
         </lyric>
       </note>
+      <direction placement="below">
+        <direction-type>
+          <wedge number="2" spread="0" type="stop" />
+        </direction-type>
+      </direction>
     </measure>
     <!--========================= Measure 19 =========================-->
     <measure implicit="no" number="19" width="253">

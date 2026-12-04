@@ -2083,6 +2083,11 @@
     </measure>
     <!--========================= Measure 5 ==========================-->
     <measure implicit="no" number="5" width="110">
+      <direction placement="below">
+        <direction-type>
+          <wedge number="1" spread="15" type="diminuendo" />
+        </direction-type>
+      </direction>
       <note default-x="24">
         <pitch>
           <step>F</step>
@@ -2101,6 +2106,11 @@
           <text>De</text>
         </lyric>
       </note>
+      <direction placement="below">
+        <direction-type>
+          <wedge number="1" spread="0" type="stop" />
+        </direction-type>
+      </direction>
       <note default-x="53">
         <pitch>
           <step>A</step>
@@ -2438,6 +2448,11 @@
     </measure>
     <!--========================= Measure 15 =========================-->
     <measure implicit="no" number="15" width="102">
+      <direction placement="below">
+        <direction-type>
+          <wedge number="2" spread="15" type="diminuendo" />
+        </direction-type>
+      </direction>
       <note default-x="16">
         <pitch>
           <step>C</step>
@@ -2452,6 +2467,11 @@
           <text>no</text>
         </lyric>
       </note>
+      <direction placement="below">
+        <direction-type>
+          <wedge number="2" spread="0" type="stop" />
+        </direction-type>
+      </direction>
       <note default-x="50">
         <pitch>
           <step>C</step>
@@ -2506,6 +2526,11 @@
     </measure>
     <!--========================= Measure 17 =========================-->
     <measure implicit="no" number="17" width="194">
+      <direction placement="below">
+        <direction-type>
+          <wedge number="3" spread="15" type="diminuendo" />
+        </direction-type>
+      </direction>
       <note default-x="110">
         <pitch>
           <step>C</step>
@@ -2520,6 +2545,11 @@
           <text>no</text>
         </lyric>
       </note>
+      <direction placement="below">
+        <direction-type>
+          <wedge number="3" spread="0" type="stop" />
+        </direction-type>
+      </direction>
       <note default-x="159">
         <pitch>
           <step>C</step>
@@ -3107,6 +3137,11 @@
     </measure>
     <!--========================= Measure 35 =========================-->
     <measure implicit="no" number="35" width="89">
+      <direction placement="below">
+        <direction-type>
+          <wedge number="4" spread="15" type="diminuendo" />
+        </direction-type>
+      </direction>
       <note default-x="16">
         <pitch>
           <step>E</step>
@@ -3216,6 +3251,11 @@
           <slur number="2" type="stop" />
         </notations>
       </note>
+      <direction placement="below">
+        <direction-type>
+          <wedge number="4" spread="0" type="stop" />
+        </direction-type>
+      </direction>
     </measure>
     <!--========================= Measure 40 =========================-->
     <measure implicit="no" number="40" width="90">
@@ -3810,6 +3850,11 @@
     </measure>
     <!--========================= Measure 5 ==========================-->
     <measure implicit="no" number="5" width="110">
+      <direction placement="below">
+        <direction-type>
+          <wedge number="5" spread="15" type="diminuendo" />
+        </direction-type>
+      </direction>
       <note default-x="24">
         <pitch>
           <step>D</step>
@@ -3904,6 +3949,11 @@
           <text>i</text>
         </lyric>
       </note>
+      <direction placement="below">
+        <direction-type>
+          <wedge number="5" spread="0" type="stop" />
+        </direction-type>
+      </direction>
     </measure>
     <!--========================= Measure 8 ==========================-->
     <measure implicit="no" number="8" width="101">
@@ -4164,6 +4214,11 @@
     </measure>
     <!--========================= Measure 15 =========================-->
     <measure implicit="no" number="15" width="102">
+      <direction placement="below">
+        <direction-type>
+          <wedge number="6" spread="15" type="diminuendo" />
+        </direction-type>
+      </direction>
       <note default-x="16">
         <pitch>
           <step>B</step>
@@ -4225,6 +4280,11 @@
           <text>bis</text>
         </lyric>
       </note>
+      <direction placement="below">
+        <direction-type>
+          <wedge number="6" spread="0" type="stop" />
+        </direction-type>
+      </direction>
     </measure>
     <!--========================= Measure 17 =========================-->
     <measure implicit="no" number="17" width="194">
@@ -4768,6 +4828,11 @@
     </measure>
     <!--========================= Measure 35 =========================-->
     <measure implicit="no" number="35" width="89">
+      <direction placement="below">
+        <direction-type>
+          <wedge number="1" spread="15" type="diminuendo" />
+        </direction-type>
+      </direction>
       <note default-x="16">
         <pitch>
           <step>B</step>
@@ -4877,6 +4942,11 @@
           <slur number="6" type="stop" />
         </notations>
       </note>
+      <direction placement="below">
+        <direction-type>
+          <wedge number="1" spread="0" type="stop" />
+        </direction-type>
+      </direction>
     </measure>
     <!--========================= Measure 40 =========================-->
     <measure implicit="no" number="40" width="90">
@@ -5598,6 +5668,11 @@
     </measure>
     <!--========================= Measure 5 ==========================-->
     <measure implicit="no" number="5" width="110">
+      <direction placement="below">
+        <direction-type>
+          <wedge number="2" spread="15" type="diminuendo" />
+        </direction-type>
+      </direction>
       <note default-x="24">
         <pitch>
           <step>D</step>
@@ -5615,6 +5690,11 @@
           <text>De</text>
         </lyric>
       </note>
+      <direction placement="below">
+        <direction-type>
+          <wedge number="3" spread="15" type="diminuendo" />
+        </direction-type>
+      </direction>
       <note default-x="81">
         <pitch>
           <step>C</step>
@@ -5700,6 +5780,16 @@
           <text>i</text>
         </lyric>
       </note>
+      <direction placement="below">
+        <direction-type>
+          <wedge number="2" spread="0" type="stop" />
+        </direction-type>
+      </direction>
+      <direction placement="below">
+        <direction-type>
+          <wedge number="3" spread="0" type="stop" />
+        </direction-type>
+      </direction>
     </measure>
     <!--========================= Measure 8 ==========================-->
     <measure implicit="no" number="8" width="101">
@@ -5941,6 +6031,11 @@
     </measure>
     <!--========================= Measure 15 =========================-->
     <measure implicit="no" number="15" width="102">
+      <direction placement="below">
+        <direction-type>
+          <wedge number="4" spread="15" type="diminuendo" />
+        </direction-type>
+      </direction>
       <note default-x="16">
         <pitch>
           <step>G</step>
@@ -5955,6 +6050,11 @@
           <text>no</text>
         </lyric>
       </note>
+      <direction placement="below">
+        <direction-type>
+          <wedge number="5" spread="15" type="diminuendo" />
+        </direction-type>
+      </direction>
       <note default-x="50">
         <pitch>
           <step>G</step>
@@ -5986,6 +6086,11 @@
           <text>no</text>
         </lyric>
       </note>
+      <direction placement="below">
+        <direction-type>
+          <wedge number="5" spread="0" type="stop" />
+        </direction-type>
+      </direction>
       <note default-x="50">
         <pitch>
           <step>F</step>
@@ -6003,9 +6108,19 @@
           <text>bis</text>
         </lyric>
       </note>
+      <direction placement="below">
+        <direction-type>
+          <wedge number="4" spread="0" type="stop" />
+        </direction-type>
+      </direction>
     </measure>
     <!--========================= Measure 17 =========================-->
     <measure implicit="no" number="17" width="194">
+      <direction placement="below">
+        <direction-type>
+          <wedge number="6" spread="15" type="diminuendo" />
+        </direction-type>
+      </direction>
       <note default-x="110">
         <pitch>
           <step>F</step>
@@ -6023,6 +6138,16 @@
           <text>no</text>
         </lyric>
       </note>
+      <direction placement="below">
+        <direction-type>
+          <wedge number="6" spread="0" type="stop" />
+        </direction-type>
+      </direction>
+      <direction placement="below">
+        <direction-type>
+          <wedge number="1" spread="15" type="diminuendo" />
+        </direction-type>
+      </direction>
       <note default-x="159">
         <pitch>
           <step>F</step>
@@ -6041,6 +6166,11 @@
           <text>bis</text>
         </lyric>
       </note>
+      <direction placement="below">
+        <direction-type>
+          <wedge number="1" spread="0" type="stop" />
+        </direction-type>
+      </direction>
     </measure>
     <!--========================= Measure 18 =========================-->
     <measure implicit="no" number="18" width="100">
@@ -6527,6 +6657,11 @@
     </measure>
     <!--========================= Measure 35 =========================-->
     <measure implicit="no" number="35" width="89">
+      <direction placement="below">
+        <direction-type>
+          <wedge number="2" spread="15" type="diminuendo" />
+        </direction-type>
+      </direction>
       <note default-x="16">
         <pitch>
           <step>E</step>
@@ -6543,6 +6678,11 @@
           <text>mi</text>
         </lyric>
       </note>
+      <direction placement="below">
+        <direction-type>
+          <wedge number="3" spread="15" type="diminuendo" />
+        </direction-type>
+      </direction>
       <note default-x="61">
         <pitch>
           <step>E</step>
@@ -6640,6 +6780,16 @@
           <slur number="1" type="stop" />
         </notations>
       </note>
+      <direction placement="below">
+        <direction-type>
+          <wedge number="2" spread="0" type="stop" />
+        </direction-type>
+      </direction>
+      <direction placement="below">
+        <direction-type>
+          <wedge number="3" spread="0" type="stop" />
+        </direction-type>
+      </direction>
     </measure>
     <!--========================= Measure 40 =========================-->
     <measure implicit="no" number="40" width="90">

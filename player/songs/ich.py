@@ -3,8 +3,9 @@ S, A1, A2 and Baritone. The score's Alto 1 is the altos' line and Alto 2 the
 tenors', so they're named Alto and Tenor.
 
 From the director's MusicXML, exported from Finale 2014 (sources/ich.musicxml).
-It has no repeats, so there's no version without them. The player ignores the
-dynamics, "ritenuto" and "a tempo"; the score has no tempo marking, so the
+It has no repeats, so there's no version without them. The dynamics and hairpins,
+marked on the top line only, are shown on every line (not played); the
+player ignores "ritenuto" and "a tempo"; the score has no tempo marking, so the
 tempo is the file's (quarter = 90, set for Finale's playback). The sopranos
 divide in bars 28-29 and both notes play. The lyrics are the file's, which
 match the PDF, except two the file puts on the sopranos' rests: a "," in bar

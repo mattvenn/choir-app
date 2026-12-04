@@ -806,8 +806,8 @@ const PRINT_SPACING = {
   PageTopMargin: 3,
   PageBottomMargin: 4,  // the footer goes in it
   TitleTopDistance: 2,
-  MinimumDistanceBetweenSystems: 4,
-  MinSkyBottomDistBetweenSystems: 3,
+  MinimumDistanceBetweenSystems: 3,
+  MinSkyBottomDistBetweenSystems: 2,
 };
 // the sizes tried to save a page, down to 85%
 const PRINT_ZOOMS = [0.95, 0.9, 0.85];

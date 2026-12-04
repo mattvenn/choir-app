@@ -2,7 +2,7 @@
 
 From the director's MusicXML, exported from Finale 2014 (sources/wellcome.musicxml),
 whose lyrics match the PDF. It has no repeats, so there's no version without
-them. The player ignores the dynamics; the tempo is the score's (quarter = 76).
+them. The dynamics are shown, not played; the tempo is the score's (quarter = 76).
 There's no tenor line, so tenors get the Baritone.
 """
 from music21 import stream
