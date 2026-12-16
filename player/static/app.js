@@ -1362,6 +1362,33 @@ function setPlayLabel() {
   $("play").setAttribute("aria-label", label);
 }
 
+// While playing, keep the screen on, so the phone doesn't sleep and stop the
+// music partway through (Screen Wake Lock API: Chrome, and iPhone from iOS
+// 18.4, home screen app too). The phone drops the lock when the app goes to
+// the background, so it's taken again on coming back while still playing.
+let wakeLock = null;
+async function keepAwake(on) {
+  if (!on) {
+    const lock = wakeLock;
+    wakeLock = null;
+    lock?.release().catch(() => {});
+    return;
+  }
+  if (wakeLock || !navigator.wakeLock) return;
+  wakeLock = "asking";
+  try {
+    const lock = await navigator.wakeLock.request("screen");
+    if (wakeLock !== "asking") return lock.release();  // stopped meanwhile
+    wakeLock = lock;
+    lock.addEventListener("release", () => { if (wakeLock === lock) wakeLock = null; });
+  } catch {
+    if (wakeLock === "asking") wakeLock = null;  // refused, as in low power mode
+  }
+}
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible" && transport.state === "started") keepAwake(true);
+});
+
 async function play() {
   await Tone.start();  // browsers only allow audio after a click
   // counted from a stop, not on every resume after a pause
@@ -1374,6 +1401,7 @@ async function play() {
   $("others-hint").hidden = true;  // back at the next stop, until answered
   transport.start();
   document.body.classList.add("playing");  // the play button shows pause
+  keepAwake(true);
   setPlayLabel();
   updateSwitches();
   // showBar only scrolls when the highlight moves, and after a stop it's already
@@ -1387,6 +1415,7 @@ function pause() {
   cancelDraws();
   transport.pause();
   releaseAll();
+  keepAwake(false);
   document.body.classList.remove("playing");
   setPlayLabel();
   updateSwitches();
@@ -1398,6 +1427,7 @@ function stop() {
   cancelDraws();
   transport.stop();
   releaseAll();
+  keepAwake(false);
   document.body.classList.remove("playing");
   setPlayLabel();
   updateSwitches();
