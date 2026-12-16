@@ -144,3 +144,22 @@ def test_double_tap_doesnt_zoom(browser, server):
     page = open_song(browser, server)
     assert page.evaluate("getComputedStyle($('play')).touchAction") == "manipulation"
     page.close()
+
+
+@pytest.mark.parametrize("lang, said", [("en", "Double-tap play"), ("es", "Toca dos veces")])
+def test_help_explains_the_loop(browser, server, lang, said):
+    # the play button's picture has play, pause and loop in it: the help's play
+    # line shows only play, and the loop has a line of its own, with its arrows
+    page = browser.new_page()
+    page.add_init_script('localStorage.setItem("choir.voice", \'"Bass"\')')
+    page.goto(f"{server}/?lang={lang}")
+    page.click("#help-button")
+    rows = page.evaluate("""[...document.querySelectorAll('#help-controls li')].map(li =>
+      [[...li.querySelectorAll('path')].map(p => p.getAttribute('class')), li.textContent])""")
+    play = [r for r in rows if "icon-play" in r[0]]
+    loop = [r for r in rows if "icon-loop" in r[0]]
+    assert len(play) == 1 and play[0][0] == ["icon-play"]
+    assert len(loop) == 1 and loop[0][0] == ["icon-loop"]
+    assert said in loop[0][1]
+    assert said not in play[0][1]
+    page.close()

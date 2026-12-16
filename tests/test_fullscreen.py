@@ -35,11 +35,12 @@ def test_button_toggles_fullscreen_and_is_remembered(server):
         assert button.get_attribute("aria-pressed") == "false"
         button.click()
         page.wait_for_function(IS_FULL)
-        assert button.get_attribute("aria-pressed") == "true"
+        # the browser tells the page a moment after
+        page.wait_for_selector("#fullscreen[aria-pressed=true]")
         assert page.evaluate(STORED) is True
         button.click()
         page.wait_for_function(f"!({IS_FULL})")
-        assert button.get_attribute("aria-pressed") == "false"
+        page.wait_for_selector("#fullscreen[aria-pressed=false]")
         assert page.evaluate(STORED) is False
         browser.close()
 
@@ -57,7 +58,7 @@ def test_remembered_fullscreen_comes_back_on_first_tap(server):
         page.click('#song-list a[data-song="ave"]')
         page.wait_for_function(IS_FULL)
         page.wait_for_function("songId === 'ave' && !loading")
-        assert page.locator("#fullscreen").get_attribute("aria-pressed") == "true"
+        page.wait_for_selector("#fullscreen[aria-pressed=true]")
         browser.close()
 
 

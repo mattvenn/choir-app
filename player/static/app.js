@@ -64,7 +64,8 @@ const STRINGS = {
     musicUpdated: date => `Music updated ${date}`,
     helpControls: {
       "home-button": "Back to the song list.",
-      play: "Play and pause. On a keyboard, Space does the same. Double-tap to play on a loop: at the end it goes back to the start, until you tap again.",
+      play: "Play and pause. On a keyboard, Space does the same.",
+      loop: "Double-tap play to play on a loop: at the end it goes back to the start and carries on, until you tap play or stop.",
       stop: "Stop, and go back to the start.",
       repeats: "Repeats. Switch them off to hear each bar once. Greyed out when a song has no version without them.",
       fullscreen: "Fill the screen with the app, without the browser's bars. Tap again to go back.",
@@ -142,7 +143,8 @@ const STRINGS = {
     musicUpdated: date => `Música actualizada el ${date}`,
     helpControls: {
       "home-button": "Volver a la lista de canciones.",
-      play: "Reproducir y pausar. Con teclado, la barra espaciadora hace lo mismo. Toca dos veces para reproducir en bucle: al final vuelve al principio, hasta que vuelvas a tocar.",
+      play: "Reproducir y pausar. Con teclado, la barra espaciadora hace lo mismo.",
+      loop: "Toca dos veces reproducir para escuchar en bucle: al final vuelve al principio y sigue, hasta que toques reproducir o parar.",
       stop: "Parar y volver al principio.",
       repeats: "Repeticiones. Desactívalas para oír cada compás una vez. En gris si la canción no tiene versión sin ellas.",
       fullscreen: "Llena la pantalla con la app, sin las barras del navegador. Vuelve a tocar para salir.",
@@ -549,6 +551,7 @@ if (canFullscreen && store.get("fullscreen")) {
 const HELP_ICONS = {
   "home-button": "#home-button svg",
   play: "#play svg",
+  loop: "#play svg",  // its looping arrows
   stop: "#stop svg",
   repeats: "#repeats svg",
   fullscreen: "#fullscreen svg",
@@ -570,6 +573,8 @@ function showHelp() {
     }
     // shown as they are at their fullest: play, repeats on, every wave
     icons.querySelectorAll(".icon-pause, .icon-off, .icon-collapse").forEach(el => el.remove());
+    // the play button's picture has the loop's arrows too: one or the other
+    icons.querySelectorAll(id === "loop" ? ".icon-play" : ".icon-loop").forEach(el => el.remove());
     icons.querySelectorAll(".off").forEach(el => el.classList.remove("off"));
     icons.querySelectorAll("[id]").forEach(el => el.removeAttribute("id"));
     const item = document.createElement("li");

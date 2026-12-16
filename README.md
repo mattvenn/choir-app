@@ -93,4 +93,5 @@ https://mattvenn.github.io/choir-app/ (see `.github/workflows/pages.yml`).
     .venv/bin/pytest tests
 
 These play a song in headless Chrome, with a phone's output delay faked, to
-check the highlighted bar moves when the bar is heard. CI runs them too.
+check the highlighted bar moves when the bar is heard. CI runs them too. They run 4 at a
+time (`pytest.ini`); add `-n 0` to run them one by one, as when debugging one.
