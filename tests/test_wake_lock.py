@@ -58,8 +58,10 @@ def test_screen_kept_on_while_playing(browser, server):
     assert held(page) == []
     page.click("#play")
     assert held(page) == ["screen"]
+    page.wait_for_timeout(500)  # a tap straight after would be a double tap
     page.click("#play")  # pause
     assert held(page) == []
+    page.wait_for_timeout(500)
     page.click("#play")
     assert held(page) == ["screen"]
     page.click("#stop")
@@ -114,4 +116,13 @@ def test_plays_without_it(browser, server, script):
     page.wait_for_function("transport.state === 'started' && transport.ticks > 0")
     page.click("#stop")
     assert errors == []
+    page.close()
+
+
+def test_kept_on_while_looping(browser, server):
+    page = open_song(browser, server)
+    page.dblclick("#play")
+    assert held(page) == ["screen"]
+    page.click("#play")
+    assert held(page) == []
     page.close()

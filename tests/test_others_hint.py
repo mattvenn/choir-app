@@ -54,6 +54,7 @@ def test_pausing_counts_and_shows_it(server):
         page.click("#play")
         page.wait_for_function("document.body.classList.contains('playing')")
         assert not page.evaluate(SHOWN)  # not while singing
+        page.wait_for_timeout(500)  # a tap straight after would be a double tap
         page.click("#play")  # pause
         page.wait_for_function(SHOWN)
         browser.close()

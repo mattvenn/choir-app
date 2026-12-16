@@ -45,7 +45,9 @@ Triste reloj, Ich grolle nicht and Wellcome: the score is drawn
 in the browser from MusicXML (with lyrics), and played on a sampled grand piano.
 Tick the parts to show and hear, set the tempo (or tap it in with "Marcar"),
 turn on a metronome, and click a bar to play from there. Space is play/pause
-and S solos the parts shown.
+and S solos the parts shown. Double-tapping play plays on a loop, back to bar 1
+at the end, until play or stop is tapped. While playing, the screen is kept on
+so the phone doesn't sleep.
 Repeats are written out; for songs with a version that has each bar once (so
 far Boga, boga, Shalala, Esa estrella and Triste reloj), "Sin repeticiones" switches to it.
 Where a score changes tempo (Triste reloj), playback and the metronome follow it,

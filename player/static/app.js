@@ -20,6 +20,7 @@ const STRINGS = {
     songs: "Songs",
     play: "Play",
     pause: "Pause",
+    looping: "Playing on a loop. Tap to pause.",
     tempo: "Tempo (quarter notes a minute)",
     stop: "Stop",
     tap: "Tap",
@@ -63,7 +64,7 @@ const STRINGS = {
     musicUpdated: date => `Music updated ${date}`,
     helpControls: {
       "home-button": "Back to the song list.",
-      play: "Play and pause. On a keyboard, Space does the same.",
+      play: "Play and pause. On a keyboard, Space does the same. Double-tap to play on a loop: at the end it goes back to the start, until you tap again.",
       stop: "Stop, and go back to the start.",
       repeats: "Repeats. Switch them off to hear each bar once. Greyed out when a song has no version without them.",
       fullscreen: "Fill the screen with the app, without the browser's bars. Tap again to go back.",
@@ -97,6 +98,7 @@ const STRINGS = {
     songs: "Canciones",
     play: "Reproducir",
     pause: "Pausa",
+    looping: "Reproduciendo en bucle. Toca para pausar.",
     tempo: "Tempo (negras por minuto)",
     stop: "Parar",
     tap: "Marcar",
@@ -140,7 +142,7 @@ const STRINGS = {
     musicUpdated: date => `Música actualizada el ${date}`,
     helpControls: {
       "home-button": "Volver a la lista de canciones.",
-      play: "Reproducir y pausar. Con teclado, la barra espaciadora hace lo mismo.",
+      play: "Reproducir y pausar. Con teclado, la barra espaciadora hace lo mismo. Toca dos veces para reproducir en bucle: al final vuelve al principio, hasta que vuelvas a tocar.",
       stop: "Parar y volver al principio.",
       repeats: "Repeticiones. Desactívalas para oír cada compás una vez. En gris si la canción no tiene versión sin ellas.",
       fullscreen: "Llena la pantalla con la app, sin las barras del navegador. Vuelve a tocar para salir.",
@@ -1349,6 +1351,8 @@ function schedule() {
       }, ticks(start + beat * length));
     }
   });
+  // on a loop, back to the start at the end of the last bar
+  transport.schedule(() => loopBack(), `${barTicks.at(-2)}i`);
   // one extra beat so the last note can ring
   endTick = eventTick(song.length + 1);
   transport.schedule(time => drawWhenHeard(() => { stop(); showOthersHint(); }, time),
@@ -1357,7 +1361,7 @@ function schedule() {
 
 // the play button shows a pause icon while playing (see style.css)
 function setPlayLabel() {
-  const label = t(document.body.classList.contains("playing") ? "pause" : "play");
+  const label = t(looping ? "looping" : document.body.classList.contains("playing") ? "pause" : "play");
   $("play").title = label;
   $("play").setAttribute("aria-label", label);
 }
@@ -1389,7 +1393,27 @@ document.addEventListener("visibilitychange", () => {
   if (document.visibilityState === "visible" && transport.state === "started") keepAwake(true);
 });
 
+// Double-tapping play plays on a loop: at the end of the last bar it goes back
+// to bar 1, in time, as at a repeat sign. One tap (pause) or stop ends it.
+// The play button shows looping arrows meanwhile (see style.css).
+let looping = false;
+let starting = false;
+function setLooping(on) {
+  looping = on;
+  document.body.classList.toggle("looping", on);
+  setPlayLabel();
+  // turned on in the last bar, or while its last note rings
+  if (on && transport.state === "started" && transport.ticks >= barTicks.at(-2)) loopBack(false);
+}
+// at the last bar's start (from schedule), or late
+function loopBack(onTime = true) {
+  if (!looping || pendingBar !== null) return;  // a bar tapped goes first
+  if (onTime) queueJump(0, barTicks.at(-1));
+  else queueJump(0);
+}
+
 async function play() {
+  starting = true;
   await Tone.start();  // browsers only allow audio after a click
   // counted from a stop, not on every resume after a pause
   // with how loud the others are: 0 is your part alone, 100 everyone
@@ -1400,6 +1424,7 @@ async function play() {
   }
   $("others-hint").hidden = true;  // back at the next stop, until answered
   transport.start();
+  starting = false;
   document.body.classList.add("playing");  // the play button shows pause
   keepAwake(true);
   setPlayLabel();
@@ -1416,7 +1441,8 @@ function pause() {
   transport.pause();
   releaseAll();
   keepAwake(false);
-  document.body.classList.remove("playing");
+  looping = false;
+  document.body.classList.remove("playing", "looping");
   setPlayLabel();
   updateSwitches();
   drawHeat();
@@ -1428,7 +1454,8 @@ function stop() {
   transport.stop();
   releaseAll();
   keepAwake(false);
-  document.body.classList.remove("playing");
+  looping = false;
+  document.body.classList.remove("playing", "looping");
   setPlayLabel();
   updateSwitches();
   showBar(0);
@@ -1459,11 +1486,12 @@ function seek(index) {
 // it goes back (or forward) to the clicked bar, then the loop is switched off.
 // Until then the clicked bar is marked as waiting.
 let pendingBar = null;
-function queueJump(index) {
+// `barLine` is where to jump, if not the next.
+function queueJump(index, barLine) {
   // transport.ticks is already a little ahead of what's heard. Past the last
   // bar line, while the last note rings (still the last bar, to the ear on a
   // phone), it goes at the end of that beat, before the song would stop.
-  const barLine = barTicks.find(t => t > transport.ticks) ?? endTick;
+  barLine ??= barTicks.find(t => t > transport.ticks) ?? endTick;
   pendingBar = index;
   // The loop points go through the same rounding, so each is set a tick early:
   // the loop starts just before the clicked bar's first notes, and goes back
@@ -1624,8 +1652,19 @@ async function playStartingNotes() {
 
 // ---- wiring --------------------------------------------------------------
 
+let lastTap = 0;
 const togglePlay = () => {
   if (loading) return;
+  // a second tap straight after the first: on a loop, and playing
+  const now = performance.now();
+  const double = now - lastTap < 400;
+  lastTap = double ? 0 : now;
+  if (double) {
+    if (transport.state !== "started" && !starting) play().then(() => setLooping(true));
+    else setLooping(true);
+    return;
+  }
+  if (starting) return;
   if (transport.state !== "started") return play();
   pause();
   showOthersHint();
