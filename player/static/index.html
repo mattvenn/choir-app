@@ -14,6 +14,21 @@
 </head>
 <body>
   <main id="home" hidden>
+    <!-- Christmas: holly in the top corners (the right one mirrored) -->
+    <svg width="0" height="0" aria-hidden="true" style="position:absolute">
+      <symbol id="holly-sprig" viewBox="0 0 100 100">
+        <g transform="translate(24 24)">
+          <g transform="rotate(12)"><path d="M0,0 Q5.5,-1.8 11,-8 Q16.5,-4.5 22,-12.1 Q27.5,-5.6 33,-12.9 Q38.5,-5.2 44,-10.3 Q49,-3.4 54,-5.1 Q57,-1.1 60,0 Q57,1.1 54,5.1 Q49,3.4 44,10.3 Q38.5,5.2 33,12.9 Q27.5,5.6 22,12.1 Q16.5,4.5 11,8 Q5.5,1.8 0,0Z" fill="#2f7d32"/><path d="M2,0 H56" stroke="#a5d6a7" stroke-width="1.2"/></g>
+          <g transform="rotate(68)"><path d="M0,0 Q5.5,-1.8 11,-8 Q16.5,-4.5 22,-12.1 Q27.5,-5.6 33,-12.9 Q38.5,-5.2 44,-10.3 Q49,-3.4 54,-5.1 Q57,-1.1 60,0 Q57,1.1 54,5.1 Q49,3.4 44,10.3 Q38.5,5.2 33,12.9 Q27.5,5.6 22,12.1 Q16.5,4.5 11,8 Q5.5,1.8 0,0Z" fill="#1b5e20"/><path d="M2,0 H56" stroke="#81c784" stroke-width="1.2"/></g>
+          <g transform="rotate(40) scale(0.8)"><path d="M0,0 Q5.5,-1.8 11,-8 Q16.5,-4.5 22,-12.1 Q27.5,-5.6 33,-12.9 Q38.5,-5.2 44,-10.3 Q49,-3.4 54,-5.1 Q57,-1.1 60,0 Q57,1.1 54,5.1 Q49,3.4 44,10.3 Q38.5,5.2 33,12.9 Q27.5,5.6 22,12.1 Q16.5,4.5 11,8 Q5.5,1.8 0,0Z" fill="#388e3c"/><path d="M2,0 H56" stroke="#a5d6a7" stroke-width="1.2"/></g>
+          <circle cx="2" cy="-4" r="7" fill="#c62828"/><circle cx="-0.5" cy="-6.5" r="2" fill="#fff" opacity="0.6"/>
+          <circle cx="-6" cy="5" r="7" fill="#d32f2f"/><circle cx="-8.5" cy="2.5" r="2" fill="#fff" opacity="0.6"/>
+          <circle cx="6" cy="6" r="7" fill="#b71c1c"/><circle cx="3.5" cy="3.5" r="2" fill="#fff" opacity="0.6"/>
+        </g>
+      </symbol>
+    </svg>
+    <svg class="holly holly-left" aria-hidden="true"><use href="#holly-sprig"/></svg>
+    <svg class="holly holly-right" aria-hidden="true"><use href="#holly-sprig"/></svg>
     <img class="logo" src="logo.jpg" alt="Coro Anna Magdalena" width="800" height="706">
     <section id="voice-picker" hidden>
       <h2 data-i18n="chooseVoice"></h2>

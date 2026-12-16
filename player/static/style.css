@@ -31,7 +31,11 @@ header {
 
 /* ---- song chooser ---- */
 
-#home { max-width: 480px; margin: 0 auto; padding: 32px 16px; }
+#home { position: relative; max-width: 480px; margin: 0 auto; padding: 32px 16px; }
+/* Christmas: holly in the top corners, beside the logo; taps go through it */
+#home .holly { position: absolute; top: 4px; width: 96px; height: 96px; pointer-events: none; }
+#home .holly-left { left: 0; }
+#home .holly-right { right: 0; transform: scaleX(-1); }
 /* multiply melts the logo's white background into the page's */
 #home .logo { display: block; width: 100%; max-width: 220px; height: auto; margin: 0 auto 24px; mix-blend-mode: multiply; }
 #song-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }

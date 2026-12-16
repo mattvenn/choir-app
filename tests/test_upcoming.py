@@ -54,3 +54,19 @@ def test_no_upcoming_list(server):
             assert page.evaluate("document.querySelectorAll('#song-list a').length") == 13
             page.close()
         browser.close()
+
+
+def test_holly_doesnt_get_in_the_way(server):
+    # Christmas holly in the home page's top corners: taps go through it
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        page = browser.new_page(viewport={"width": 390, "height": 844})
+        page.add_init_script('localStorage.setItem("choir.voice", \'"Alto"\')')
+        page.goto(server)
+        page.wait_for_selector("#song-list a")
+        boxes = page.evaluate("[...document.querySelectorAll('.holly')].map(h => h.getBoundingClientRect().toJSON())")
+        assert len(boxes) == 2 and all(b["width"] > 0 for b in boxes)
+        for b in boxes:
+            hit = page.evaluate(f"document.elementFromPoint({b['x'] + b['width'] / 2}, {b['y'] + b['height'] / 2}).closest('.holly')")
+            assert hit is None
+        browser.close()
