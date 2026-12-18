@@ -184,9 +184,13 @@ def test_short_songs_fit_one_page(page, song, voice):
 def test_long_songs_not_shrunk_to_fit(page):
     # Triste reloj can't fit on one page at a readable size: shrinking stops
     # at 85%, so it stays on several pages with its words at least 85% of the
-    # size of Ave Verum's (whose Alto part fits one page at full size)
+    # size of Ave Verum's (whose Alto part fits one page at full size); the
+    # words of loud and quiet marks ("cresc", "poco") are bigger, so they're left out
+    marks = {"cresc", "poco", "sotto", "voce", "dim"}
+
     def word_size(reader):
-        return max(s for t, s in sizes(reader) if t.isalpha() and len(t) > 2 and t[0].islower())
+        return max(s for t, s in sizes(reader)
+                   if t.isalpha() and len(t) > 2 and t[0].islower() and t not in marks)
     triste = pdf(page, ["triste"])
     assert len(triste.pages) >= 2
     assert word_size(triste) >= 0.85 * word_size(pdf(page, ["ave"])) - 0.01

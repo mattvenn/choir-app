@@ -8,11 +8,13 @@ counting from the first full bar. The choir doesn't sing the score's repeat
 (bars 10-21), only the D.C.: build() writes out verse 1, then verse 2, each
 bar once, so bar numbers in the second verse don't match the score. build_short() is each bar once, with both verses under the
 notes and without the repeat signs, so it shows what it plays. build_print()
-is the score as printed: both verses, the repeat signs and the D.C.
+is the score as printed: both verses, the repeat signs and the D.C. The loud
+and quiet marks are transcribed from the PDF, which prints the same ones on
+both staves, so every voice has them; they're shown, not played.
 """
 from music21 import clef, meter, repeat, stream
 
-from scorelib import add_lyrics, load_abc, make_score, to_tenor_clef, write_out_repeats
+from scorelib import add_loudness, add_lyrics, load_abc, make_score, to_tenor_clef, write_out_repeats
 
 ID = "adeste"
 TITLE = "Adeste Fideles"
@@ -60,6 +62,22 @@ VERSE_2 = {
         gra- du fes- ti- | ne- mus.""",
 }
 
+# transcribed from the PDF, see scorelib.add_loudness for the format
+LOUDNESS = """
+    1:4 mp
+    1:4-2:3 <
+    3:1-3:5 >
+    5:1-5:3 >
+    5:4 p
+    8:3-9:2 >
+    10:1 f
+    13:1-13:3 >
+    13:4 p
+    16:1 cresc.
+    17:4 f
+    20:1-21:2 >
+"""
+
 
 def verse_2(part: stream.Part) -> str:
     """Verse 2 for every bar, holding ("_") over the bars where only verse 1 is printed."""
@@ -86,6 +104,8 @@ def load_parts(order: list[int] | None) -> list[stream.Part]:
     parts = []
     for voice in NAMES:
         part = load_abc(f"adeste-{voice.lower()}.abc")
+        # before the repeats are written out, so every copy of a bar has its marks
+        add_loudness(part, LOUDNESS)
         if order:
             part = write_out_repeats(part, order)
         if voice in ("Tenor", "Bass"):

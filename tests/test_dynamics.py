@@ -105,3 +105,85 @@ def test_hairpins_end(song):
 def test_some_marks_shown():
     # what the director's scores have, as a check the test reads them
     assert ("f",) in sum(by_bar(ET.parse(SOURCES / "foc.musicxml").getroot().find("part")), [])
+
+
+# Ave Verum's voices are hand transcriptions, so its marks are too: what the
+# PDF prints, bar by bar, on every voice, then each voice's own
+AVE_ALL = {3: [("p",)], 11: [("wedge", "crescendo")], 12: [("wedge", "diminuendo")],
+           13: [("wedge", "crescendo")], 14: [("wedge", "diminuendo")],
+           17: [("wedge", "diminuendo")], 22: [("p",)], 23: [("wedge", "crescendo")],
+           25: [("wedge", "diminuendo")], 26: [("wedge", "crescendo")],
+           28: [("wedge", "diminuendo")], 41: [("wedge", "diminuendo")], 42: [("mp",)]}
+AVE_OWN = {
+    "Soprano": {14: [("mp",)], 30: [("words", "cresc")], 37: [("mf",)]},
+    "Alto": {16: [("mp",)], 30: [("words", "cresc")], 38: [("mf",)]},
+    "Tenor": {16: [("mp",)], 31: [("words", "cresc")], 38: [("mf",)]},
+    "Bass": {16: [("mp",)], 31: [("words", "cresc")], 38: [("mf",)]},
+}
+
+
+def by_bar_timed(part):
+    """A part's marks, bar by bar, by when they come in the bar (following
+    <backup> and <forward>) rather than where they are in the file: a hairpin
+    starting part way through a held note comes after it in the file."""
+    bars = []
+    for m in part.findall("measure"):
+        time, length, found = 0, 0, []
+        for el in m:
+            if el.tag in ("note", "forward") and el.find("chord") is None:
+                time += int(el.findtext("duration"))
+            elif el.tag == "backup":
+                time -= int(el.findtext("duration"))
+            elif el.tag == "direction":
+                found.append((time, marks_in([el])))
+            length = max(length, time)
+        bars.append((length, found))
+    # a mark at the very end of a bar is the next bar's
+    out = [[] for _ in bars]
+    for i, (length, found) in enumerate(bars):
+        for time, marks in found:
+            out[i + 1 if time and time == length and i + 1 < len(bars) else i] += marks
+    return [sorted(b) for b in out]
+
+
+def test_ave_verum_has_the_pdfs_marks():
+    parts = ET.parse(SCORES / "ave.musicxml").getroot().findall("part")
+    assert len(parts) == 4
+    for part, voice in zip(parts, AVE_OWN):
+        got = by_bar_timed(part)
+        assert len(got) == 46, voice
+        for bar, found in enumerate(got, 1):
+            want = sorted(AVE_ALL.get(bar, []) + AVE_OWN[voice].get(bar, []))
+            assert found == want, f"{voice} bar {bar}"
+
+
+def test_ave_verum_hairpins_end():
+    for i, part in enumerate(ET.parse(SCORES / "ave.musicxml").getroot().findall("part")):
+        starts = len([w for w in part.iter("wedge") if w.get("type") != "stop"])
+        stops = len([w for w in part.iter("wedge") if w.get("type") == "stop"])
+        assert starts == stops == 10, f"part {i + 1}"
+
+
+# Adeste Fideles' voices are hand transcriptions too: the PDF prints its marks
+# on both staves (soprano and alto, tenor and bass) alike, so every voice has
+# them. Bars as the score numbers them (bar 1 is the upbeat).
+ADESTE = {1: [("mp",), ("wedge", "crescendo")], 3: [("wedge", "diminuendo")],
+          5: [("p",), ("wedge", "diminuendo")], 8: [("wedge", "diminuendo")],
+          10: [("f",)], 13: [("p",), ("wedge", "diminuendo")], 16: [("words", "cresc.")],
+          17: [("f",)], 20: [("wedge", "diminuendo")]}
+
+
+def test_adeste_has_the_pdfs_marks_in_every_version():
+    names = set()
+    for name, parts, printed in versions("adeste"):
+        names.add(name)
+        assert len(parts) == 4, name
+        for i, part in enumerate(parts):
+            got = by_bar_timed(part)
+            assert len(got) == len(printed), name
+            for bar, (n, found) in enumerate(zip(printed, got), 1):
+                assert found == sorted(ADESTE.get(int(n), [])), f"{name} part {i + 1} bar {bar}"
+            starts = len([w for w in part.iter("wedge") if w.get("type") != "stop"])
+            stops = len([w for w in part.iter("wedge") if w.get("type") == "stop"])
+            assert starts == stops == 6 * len(printed) // 21, f"{name} part {i + 1}"
+    assert names == {"adeste", "adeste-short", "adeste-print"}

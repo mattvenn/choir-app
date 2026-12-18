@@ -98,6 +98,43 @@ def loudness_on_every_part(parts: list[stream.Part]) -> None:
             part.insert(0, type(wedge)(first, last))
 
 
+def add_loudness(part: stream.Part, marks: str) -> None:
+    """Loud and quiet marks for a hand transcription, shown (not played), one
+    per line: "3:1 p" puts p at bar 3, beat 1 (in quarter notes); "11:1-11:5 <"
+    is a hairpin getting louder from there to the end of bar 11 (">" quieter);
+    anything else ("30:1 cresc", "3:1 sotto voce") is written as text."""
+    def at(place: str, end: bool = False):
+        """The note or rest that starts there (for a hairpin's end, the one
+        sounding there), or a point in the bar if one is part way through."""
+        number, beat = place.split(":")
+        m, offset = part.measure(int(number)), float(beat) - 1
+        sounds = list(m.notesAndRests)
+        if end:
+            return [n for n in sounds if n.offset < offset][-1]
+        here = [n for n in sounds if n.offset == offset]
+        if here:
+            return here[0]
+        anchor = spanner.SpannerAnchor()
+        m.insert(offset, anchor)
+        return anchor
+
+    for line in filter(None, (line.strip() for line in marks.splitlines())):
+        place, what = line.split(maxsplit=1)
+        if what in ("<", ">"):
+            start, end = place.split("-")
+            wedge = dynamics.Crescendo if what == "<" else dynamics.Diminuendo
+            part.insert(0, wedge(at(start), at(end, end=True)))
+            continue
+        number, beat = place.split(":")
+        if re.fullmatch("[pmf]+", what):
+            mark = dynamics.Dynamic(what)
+        else:
+            mark = expressions.TextExpression(what)
+            mark.style.fontStyle = "italic"
+        mark.placement = "above"  # as the PDF prints them, above the notes
+        part.measure(int(number)).insert(float(beat) - 1, mark)
+
+
 def to_tenor_clef(part: stream.Part) -> None:
     """Transcribed at written pitch in treble clef: sound an octave lower, show treble-8vb."""
     part.transpose(-12, inPlace=True)
