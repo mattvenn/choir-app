@@ -20,6 +20,15 @@ SOURCES = ROOT / "player" / "sources"
 INDEX = {s["id"]: s for s in json.loads((SCORES / "index.json").read_text())}
 # the songs built from the director's MusicXML
 FINALE = ["foc", "no", "shalala", "miserere", "hacia", "triste", "ich", "wellcome", "agnus", "esa"]
+# marks the director's file has on the Soprano only, for phrases every voice
+# sings together, added to the other voices: by song, part, bar
+ADDED = {
+    "miserere": {
+        1: {"11": [("f",)], "13": [("p",)], "15": [("f",)], "18": [("wedge", "diminuendo")]},
+        2: {"11": [("f",)], "13": [("p",)], "15": [("f",)]},
+        3: {"11": [("f",)], "13": [("p",)], "15": [("f",)]},
+    },
+}
 LOUDNESS_WORDS = re.compile(r"^\s*(cresc|decresc|dim)", re.IGNORECASE)
 
 
@@ -75,6 +84,9 @@ def versions(song):
 @pytest.mark.parametrize("song", FINALE)
 def test_every_bar_has_the_scores_marks(song):
     source = [numbered(p) for p in ET.parse(SOURCES / f"{song}.musicxml").getroot().findall("part")]
+    for i, bars in ADDED.get(song, {}).items():
+        for bar, marks in bars.items():
+            source[i][bar] = sorted(source[i][bar] + marks)
     top = source[0]
     for name, parts, printed in versions(song):
         assert len(parts) == len(source), name
@@ -100,6 +112,27 @@ def test_hairpins_end(song):
             starts = len([w for w in part.iter("wedge") if w.get("type") != "stop"])
             stops = len([w for w in part.iter("wedge") if w.get("type") == "stop"])
             assert starts == stops, f"{name} part {i + 1}"
+
+
+def test_miserere_marks_on_the_phrases_first_note():
+    # the altos and tenors come in a beat late at "secundum magnam" (bar 11);
+    # every voice rests for a beat before each "misericordiam" (13 and 15)
+    for name, parts, printed in versions("miserere"):
+        for i, entry in enumerate([1, 2, 2, 1]):
+            for m, bar in zip(parts[i].findall("measure"), printed):
+                if bar not in ("11", "13", "15") or (i == 0 and bar == "11"):
+                    continue  # Finale puts the Soprano's f at the end of bar 10
+                unit = None
+                time, at = 0, []
+                for el in m:
+                    if el.tag == "note" and el.find("chord") is None:
+                        if unit is None and el.findtext("type") == "quarter":
+                            unit = int(el.findtext("duration"))
+                        time += int(el.findtext("duration"))
+                    elif el.tag == "direction" and marks_in([el]):
+                        at.append(time)
+                beat = entry if bar == "11" else 2
+                assert at == [(beat - 1) * unit if unit else 0], f"{name} part {i + 1} bar {bar}"
 
 
 def test_some_marks_shown():

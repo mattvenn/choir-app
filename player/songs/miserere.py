@@ -13,10 +13,14 @@ ignores "rit.".
 Misprints in the lyrics are corrected as the other parts sing them: the
 Baritone's "se-cum-dum" (bar 11) is "se-cun-dum", and the Alto's "mul-ti-tu-di-em"
 (bars 20-21) is "-di-nem" and "mi-se-re-ti-o-num" (bars 22-23) is "mi-se-ra-ti-o-num".
+
+The director's file has the f, p and f of bars 11-15 on the Soprano only, though
+every voice sings those phrases together: they're added to the others here, and
+the Soprano's hairpin in bar 18 to the Alto, which holds the same note.
 """
 from music21 import stream
 
-from scorelib import load_finale, make_score, write_out_repeats
+from scorelib import add_loudness, load_finale, make_score, write_out_repeats
 
 ID = "miserere"
 TITLE = "Miserere"
@@ -33,6 +37,20 @@ MISPRINTS = {
     "Baritone": {(11, "cum"): "cun"},
 }
 
+# the Soprano's marks, for the others: see scorelib.add_loudness for the format
+LOUDNESS = {
+    "Alto": """11:2 f
+        13:2 p
+        15:2 f
+        18:1-18:5 >""",
+    "Tenor": """11:2 f
+        13:2 p
+        15:2 f""",
+    "Baritone": """11:1 f
+        13:2 p
+        15:2 f""",
+}
+
 
 def load_parts() -> list[stream.Part]:
     parts = load_finale("miserere.musicxml")
@@ -42,6 +60,7 @@ def load_parts() -> list[stream.Part]:
             if len(found) != 1:
                 raise ValueError(f"Miserere: {name} bar {bar} has {len(found)} '{old}'")
             found[0].text = new
+        add_loudness(part, LOUDNESS.get(name, ""))
     return parts
 
 
